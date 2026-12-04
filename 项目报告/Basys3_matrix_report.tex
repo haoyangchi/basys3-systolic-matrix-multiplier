@@ -199,8 +199,8 @@ DSP / Block RAM Tile & 0 / 0 & 90 / 50 & 0\% / 0\% \\
 \textbf{仓库名称：}\code{basys3-systolic-matrix-multiplier}\\[2pt]
 \textbf{完整地址：}\\[-1pt]
 {\small\url{https://github.com/haoyangchi/basys3-systolic-matrix-multiplier}}\\[2pt]
-\textbf{工程复核基线：}\href{https://github.com/haoyangchi/basys3-systolic-matrix-multiplier/tree/b4a5bef0b8e8c76027ddf4f94ddf796078e1a752}{\code{b4a5bef}}（2026 年 12 月 4 日整理版）。\\
-{\footnotesize\color{muted}截至 2026 年 12 月 4 日，已核验公开访问与无登录克隆。该基线固定程序，main 提供最新报告；本次补充不改变程序代码。}
+\textbf{工程复核基线：}\href{https://github.com/haoyangchi/basys3-systolic-matrix-multiplier/tree/febd7c188192bee7d26e42d394bc1bc88453c856}{\code{febd7c1}}（2026 年 12 月 4 日工程改名版）。\\
+{\footnotesize\color{muted}截至 2026 年 12 月 4 日，已核验公开访问与无登录克隆。该基线固定工程路径与代码，main 提供最新报告；工程改名不改变计算逻辑。}
 \vspace{2mm}}}
 \end{center}
 
@@ -212,12 +212,12 @@ DSP / Block RAM Tile & 0 / 0 & 90 / 50 & 0\% / 0\% \\
 \toprule
 \rowcolor{soft}目录或文件（相对于仓库根目录） & 内容与用途 \\
 \code{README.md} & 总览、完整目录与复现指南，建议首先阅读。\\
-\code{project_two_two_multiplying_unit.xpr} & Vivado 工程入口；名称沿用早期 2×2 工程，当前阵列为 4×4。\\
-\code{project_two_two_multiplying_unit.srcs/}\newline
+\code{project_four_four_multiplying_unit.xpr} & Vivado 4×4 工程入口。\\
+\code{project_four_four_multiplying_unit.srcs/}\newline
 \code{sources_1/new/} & PE、阵列、供数、计算顶层、UART、控制器及数码管驱动。\\
-\code{project_two_two_multiplying_unit.srcs/}\newline
+\code{project_four_four_multiplying_unit.srcs/}\newline
 \code{sim_1/new/}\quad 与\quad \code{constrs_1/new/} & 核心 testbench，以及 Basys 3 引脚和 100 MHz 时钟约束。\\
-\code{project_two_two_multiplying_unit.runs/}\newline
+\code{project_four_four_multiplying_unit.runs/}\newline
 \code{impl_1/} & 最终比特流 \code{matrix_uart_top.bit}，以及资源、时序、DRC、布线报告。\\
 电脑端演示网页/ & Python 串口服务、真实 FPGA 网页、启动脚本、依赖清单及使用说明。\\
 脉动阵列实验室-PulseLab/ & 离线逐拍原理演示、源码与测试，不需要开发板。\\
@@ -230,7 +230,7 @@ DSP / Block RAM Tile & 0 / 0 & 90 / 50 & 0\% / 0\% \\
 \subsection{助教查阅与复现顺序}
 \begin{enumerate}
 \item \textbf{查看资料：}先读 README，再查阅源码、testbench、实现报告及分工。点击 GitHub 的 \textbf{Code → Download ZIP} 可下载当前版本，完整解压后使用。
-\item \textbf{固定工程版本：}用下方命令克隆后，进入仓库目录执行 \code{git checkout b4a5bef} 可查看上述程序基线；最新报告位于 \code{main} 分支。
+\item \textbf{固定工程版本：}用下方命令克隆后，进入仓库目录执行 \code{git checkout febd7c1} 可查看上述程序基线；最新报告位于 \code{main} 分支。
 \item \textbf{仿真或上板：}用 Vivado 2019.1 打开 .xpr；仿真顶层为 \code{four_on_four_multiplier_tb}，板级设计顶层为 \code{matrix_uart_top}。真实运行需连接 Basys 3 并通过 Hardware Manager 下载仓库中的 .bit。
 \item \textbf{运行与核对：}按电脑端说明安装 pySerial，运行 \code{matrix_web.py}，选择串口并输入矩阵；正常完成后网页校验通过，数码管显示 \code{1234}。无板时可打开 PulseLab 单文件 HTML 学习原理，其软件模型不代表 FPGA 实物回传。
 \end{enumerate}
