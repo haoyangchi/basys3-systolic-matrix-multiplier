@@ -20,7 +20,7 @@
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{muted}BASYS 3\quad /\quad 脉动阵列矩阵计算系统}
 \fancyhead[R]{\small\sffamily\color{muted}项目报告}
-\fancyfoot[L]{\small\color{muted}2026 年 12 月 3 日}
+\fancyfoot[L]{\small\color{muted}2026 年 12 月 4 日修订}
 \fancyfoot[R]{\small\color{muted}\thepage\ /\ \pageref{LastPage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
@@ -48,6 +48,9 @@
 \vspace{3mm}
 \noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
 \vspace{2mm}\textbf{项目概述}\quad 本项目以 $4\times4$ 脉动阵列为计算核心，实现了网页输入矩阵、串口下发、FPGA 运算、结果回传与校验的完整流程，并用 LED 提示状态、四位数码管记录任务环节。计算部分由本人主要编写与调试，通信、电脑端及配套功能在 AI 辅助下完成。\vspace{2mm}}}
+
+\vspace{1mm}
+\noindent{\footnotesize\color{muted}完整项目（公开仓库）：\url{https://github.com/haoyangchi/basys3-systolic-matrix-multiplier}}\par
 
 \section{目标与系统结构}
 系统支持计算 $C=A_{M\times K}B_{K\times N}$，其中 $M,K,N\in\{1,2,3,4\}$，输入元素为 $0\sim255$ 的无符号整数。电脑端将较小或非方阵补零为 $4\times4$，计算后截取有效的 $M\times N$ 区域，因此无需为每种尺寸重新生成硬件。
@@ -183,4 +186,54 @@ DSP / Block RAM Tile & 0 / 0 & 90 / 50 & 0\% / 0\% \\
 
 \vspace{2mm}
 \note{依据：工程源码、核心仿真记录、布局与布线报告及本人上板结果。报告撰写与 LaTeX 排版使用 AI 辅助。}
+
+\newpage
+\lead{项目资料\quad /\quad GitHub 仓库与复现入口}
+\section{完整工程的获取与查阅}
+完整工程已上传至 GitHub 公开仓库，可直接浏览源码、下载 ZIP 或克隆，无需协作者邀请。README 提供项目简介、目录结构、模块职责、运行步骤、测试示例、常见问题及完成分工。
+
+\begin{center}
+\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+\vspace{2mm}
+\textbf{仓库所有者：}\code{haoyangchi}\hfill\textbf{默认分支：}\code{main}\\[2pt]
+\textbf{仓库名称：}\code{basys3-systolic-matrix-multiplier}\\[2pt]
+\textbf{完整地址：}\\[-1pt]
+{\small\url{https://github.com/haoyangchi/basys3-systolic-matrix-multiplier}}\\[2pt]
+\textbf{工程复核基线：}\href{https://github.com/haoyangchi/basys3-systolic-matrix-multiplier/tree/b4a5bef0b8e8c76027ddf4f94ddf796078e1a752}{\code{b4a5bef}}（2026 年 12 月 4 日整理版）。\\
+{\footnotesize\color{muted}截至 2026 年 12 月 4 日，已核验公开访问与无登录克隆。该基线固定程序，main 提供最新报告；本次补充不改变程序代码。}
+\vspace{2mm}}}
+\end{center}
+
+\subsection{仓库中包含什么}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}p{85mm}Y@{}}
+\toprule
+\rowcolor{soft}目录或文件（相对于仓库根目录） & 内容与用途 \\
+\code{README.md} & 总览、完整目录与复现指南，建议首先阅读。\\
+\code{project_two_two_multiplying_unit.xpr} & Vivado 工程入口；名称沿用早期 2×2 工程，当前阵列为 4×4。\\
+\code{project_two_two_multiplying_unit.srcs/}\newline
+\code{sources_1/new/} & PE、阵列、供数、计算顶层、UART、控制器及数码管驱动。\\
+\code{project_two_two_multiplying_unit.srcs/}\newline
+\code{sim_1/new/}\quad 与\quad \code{constrs_1/new/} & 核心 testbench，以及 Basys 3 引脚和 100 MHz 时钟约束。\\
+\code{project_two_two_multiplying_unit.runs/}\newline
+\code{impl_1/} & 最终比特流 \code{matrix_uart_top.bit}，以及资源、时序、DRC、布线报告。\\
+电脑端演示网页/ & Python 串口服务、真实 FPGA 网页、启动脚本、依赖清单及使用说明。\\
+脉动阵列实验室-PulseLab/ & 离线逐拍原理演示、源码与测试，不需要开发板。\\
+项目报告/ & 本报告 PDF、可编辑 LaTeX 源码及编译说明。\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\note{工具缓存和临时日志未纳入仓库。早期学习文件保留供参考；构建时使用 .xpr 配置的文件集合，不要通配编译全部 .sv 文件。}
+
+\subsection{助教查阅与复现顺序}
+\begin{enumerate}
+\item \textbf{查看资料：}先读 README，再查阅源码、testbench、实现报告及分工。点击 GitHub 的 \textbf{Code → Download ZIP} 可下载当前版本，完整解压后使用。
+\item \textbf{固定工程版本：}用下方命令克隆后，进入仓库目录执行 \code{git checkout b4a5bef} 可查看上述程序基线；最新报告位于 \code{main} 分支。
+\item \textbf{仿真或上板：}用 Vivado 2019.1 打开 .xpr；仿真顶层为 \code{four_on_four_multiplier_tb}，板级设计顶层为 \code{matrix_uart_top}。真实运行需连接 Basys 3 并通过 Hardware Manager 下载仓库中的 .bit。
+\item \textbf{运行与核对：}按电脑端说明安装 pySerial，运行 \code{matrix_web.py}，选择串口并输入矩阵；正常完成后网页校验通过，数码管显示 \code{1234}。无板时可打开 PulseLab 单文件 HTML 学习原理，其软件模型不代表 FPGA 实物回传。
+\end{enumerate}
+\noindent{\footnotesize\ttfamily git clone https://github.com/haoyangchi/basys3-systolic-matrix-multiplier.git}\par
+
 \end{document}
