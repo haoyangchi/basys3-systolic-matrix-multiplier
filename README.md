@@ -2,7 +2,7 @@
 
 一个从 RTL 设计、仿真、FPGA 实现到电脑网页交互的数字系统课程项目：在电脑输入矩阵，经 USB-UART 送入 Basys 3 的 **4×4 脉动阵列**计算，再将硬件结果传回网页显示和校验。板载 LED 和四位数码管记录运行状态。
 
-- **助教快速查看**：[项目报告 PDF](项目报告/Basys3_matrix_report.pdf) · [设计源码](project_two_two_multiplying_unit.srcs/sources_1/new/) · [核心 testbench](project_two_two_multiplying_unit.srcs/sim_1/new/four_on_four_multiplier_tb.sv) · [实现报告与比特流](project_two_two_multiplying_unit.runs/impl_1/)
+- **助教快速查看**：[项目报告 PDF](项目报告/Basys3_matrix_report.pdf) · [设计源码](project_four_four_multiplying_unit.srcs/sources_1/new/) · [核心 testbench](project_four_four_multiplying_unit.srcs/sim_1/new/four_on_four_multiplier_tb.sv) · [实现报告与比特流](project_four_four_multiplying_unit.runs/impl_1/)
 - **真实 FPGA 演示**：[电脑端演示网页](电脑端演示网页/)；需要开发板、下载比特流并启动 Python 服务。
 - **原理演示**：[脉动阵列实验室](脉动阵列实验室-PulseLab/)；下载后双击其中的单文件 HTML，可离线观察逐拍数据流，不需要开发板。
 
@@ -32,7 +32,7 @@ cd basys3-systolic-matrix-multiplier
 
 也可以在 GitHub 点击 **Code → Download ZIP** 后完整解压。本仓库为公开仓库，查看和克隆无需加入协作者。
 
-工程文件名中的 `two_two` 来自最初的 2×2 学习工程。当前板级顶层已是 `matrix_uart_top`，最终计算阵列为 4×4；保留原文件名以维持 Vivado 工程引用。
+当前 Vivado 工程名为 `project_four_four_multiplying_unit`，对应 4×4 计算阵列；板级顶层为 `matrix_uart_top`。目录中另外保留早期 2×2 学习模块，它们不属于当前上板顶层。
 
 ## 目录结构
 
@@ -40,8 +40,8 @@ cd basys3-systolic-matrix-multiplier
 .
 ├── README.md                          # 项目总览与复现说明
 ├── .gitignore                         # 排除工具缓存、日志等生成文件
-├── project_two_two_multiplying_unit.xpr # Vivado 工程入口
-├── project_two_two_multiplying_unit.srcs/
+├── project_four_four_multiplying_unit.xpr # Vivado 工程入口
+├── project_four_four_multiplying_unit.srcs/
 │   ├── sources_1/new/
 │   │   ├── PE_unit.sv                 # 单个 PE：数据转发和乘加
 │   │   ├── four_on_four_multiplier.sv # 16 个 PE、拍计数与 start/busy/done
@@ -56,7 +56,7 @@ cd basys3-systolic-matrix-multiplier
 │   ├── sim_1/new/
 │   │   └── four_on_four_multiplier_tb.sv # 当前计算核心测试；另保留早期文件
 │   └── constrs_1/new/basys3_matrix.xdc # 时钟、UART、按钮、LED 和数码管约束
-├── project_two_two_multiplying_unit.runs/impl_1/
+├── project_four_four_multiplying_unit.runs/impl_1/
 │   ├── matrix_uart_top.bit           # 可直接下载到 Basys 3 的最终配置
 │   └── *.rpt                         # 选定的资源、时序、DRC 和布线报告
 ├── 电脑端演示网页/
@@ -85,9 +85,9 @@ cd basys3-systolic-matrix-multiplier
 ### 1. 准备开发板并下载程序
 
 1. 使用支持数据传输的 **Micro-USB 数据线**连接 Basys 3 的 USB 编程/UART 接口与电脑，并给板卡上电。
-2. 在 Vivado 中打开仓库根目录的 `project_two_two_multiplying_unit.xpr`。
+2. 在 Vivado 中打开仓库根目录的 `project_four_four_multiplying_unit.xpr`。
 3. 打开 **Hardware Manager → Open Target → Auto Connect**，找到对应 Artix-7 器件。
-4. 选择 **Program Device**，指定仓库中的 `project_two_two_multiplying_unit.runs/impl_1/matrix_uart_top.bit` 并下载。
+4. 选择 **Program Device**，指定仓库中的 `project_four_four_multiplying_unit.runs/impl_1/matrix_uart_top.bit` 并下载。
 5. 下载结束、复位释放后，LED0 点亮，数码管处于 `----`。中央按钮 `btnC` 用于复位。
 
 当前采用 JTAG 配置；断电后需要重新下载 `.bit`。此流程没有将配置烧写到板载 Flash。
@@ -227,7 +227,7 @@ PASS: all 3 matrix tests and E0-E12 handshakes
 | 实现交付物 | 最终比特流及资源、时序、DRC、布线报告随仓库提供 |
 | 实物验证 | 项目作者已确认网页收到 FPGA 回传结果、校验通过，数码管显示 `1234` |
 
-资源和时序数据来自仓库保留的[实现报告](project_two_two_multiplying_unit.runs/impl_1/)，对应当时的实现结果。此次仓库整理改善说明、启动入口和报告交付，不声称重新完成了硬件实测或重新综合。
+资源和时序数据来自仓库保留的[实现报告](project_four_four_multiplying_unit.runs/impl_1/)，对应当时的实现结果。此次仓库整理改善说明、启动入口和报告交付，不声称重新完成了硬件实测或重新综合。
 
 ## 离线原理演示
 

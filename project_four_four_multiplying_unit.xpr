@@ -3,7 +3,7 @@
 <!--                                                         -->
 <!-- Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.   -->
 
-<Project Version="7" Minor="40" Path="D:/Desktop/vivado/Vivadostart/project_two_two_multiplying_unit/project_two_two_multiplying_unit.xpr">
+<Project Version="7" Minor="40" Path="D:/Desktop/vivado/Vivadostart/project_four_four_multiplying_unit/project_four_four_multiplying_unit.xpr">
   <DefaultLaunch Dir="$PRUNDIR"/>
   <Configuration>
     <Option Name="Id" Val="612449d57d49472aa71b907f4f0a7ea1"/>

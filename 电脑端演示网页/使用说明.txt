@@ -58,7 +58,7 @@ requirements.txt：Python 依赖列表，锁定已验证的 pySerial 3.5。
 pySerial 安装在电脑的 Python 环境中，不包含在本文件夹内。启动器不会自动安装软件或修改系统设置。
 
 本文件夹包含电脑端软件；上板使用的比特流保留在工程目录：
-  ..\project_two_two_multiplying_unit.runs\impl_1\matrix_uart_top.bit
+  ..\project_four_four_multiplying_unit.runs\impl_1\matrix_uart_top.bit
 
 与另一个演示网站的区别
 ----------------------
