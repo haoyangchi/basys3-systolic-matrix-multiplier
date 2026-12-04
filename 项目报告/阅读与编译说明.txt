@@ -1,7 +1,7 @@
 项目报告
 ========
 
-Basys3_matrix_report.pdf：可直接阅读、打印或提交的报告。
+Basys3_matrix_report.pdf：可直接阅读、打印或提交的三页 A4 报告，已同步源码中的 LED 说明。
 Basys3_matrix_report.tex：完整可编辑的 LaTeX 源码；图表均在源码中生成，无外部图片依赖。
 
 编译环境
@@ -16,7 +16,7 @@ Basys3_matrix_report.tex：完整可编辑的 LaTeX 源码；图表均在源码�
 
 报告范围
 --------
-以 2026 年 12 月 3 日的现有工程和实现报告为依据。
+报告内容以 2026 年 12 月 3 日的工程和实现报告为依据。
 网页实测、结果校验和数码管显示 1234 由项目作者本人确认成功。
 计算代码主要由本人编写，通信、电脑端和配套功能如实标注为 AI 辅助。
 未编造姓名、学号、课程或指导教师；若课程有要求，可在标题后补充。
@@ -27,8 +27,19 @@ Basys3_matrix_report.tex：完整可编辑的 LaTeX 源码；图表均在源码�
 2. 核心测试：project_two_two_multiplying_unit.srcs\sim_1\new\four_on_four_multiplier_tb.sv
 3. 布局后资源：project_two_two_multiplying_unit.runs\impl_1\matrix_uart_top_utilization_placed.rpt
 4. 布线后时序：project_two_two_multiplying_unit.runs\impl_1\matrix_uart_top_timing_summary_routed.rpt
-5. 比特流生成日志：project_two_two_multiplying_unit.runs\impl_1\runme.log
+5. 设计规则检查：project_two_two_multiplying_unit.runs\impl_1\matrix_uart_top_drc_routed.rpt
 6. 电脑端：电脑端演示网页\ 文件夹中的 import time.py、matrix_web.py、matrix_web.html 和启动文件.bat
-7. 本次清零接口整理后的仿真记录：..\work\clear-interface-cleanup-20261203\simulation-core.log
+7. 布线状态：project_two_two_multiplying_unit.runs\impl_1\matrix_uart_top_route_status.rpt
+8. 已生成比特流：project_two_two_multiplying_unit.runs\impl_1\matrix_uart_top.bit
+
+以上文件均纳入仓库，可在 clone 后查看。工具日志和原开发工作区中的历史仿真日志未纳入仓库。
+复现计算核心仿真时，在 Vivado 中打开项目根目录的 .xpr，选择 four_on_four_multiplier_tb
+为仿真顶层，运行 Behavioral Simulation。不要将目录中的早期空壳模块通配加入编译。
+
+报告文件同步检查（2026-12-04）
+---------------------------
+从现有 LaTeX 源码使用 XeLaTeX 连续编译两次，更新同名 PDF，页数为 3 页。
+已抽取核对 LED0～LED3 语义，并渲染检查全部页面的文字、图表和页码。
+本次检查针对报告交付物，没有重新执行 RTL 仿真、综合实现或实体 FPGA 运算。
 
 本目录仅为报告交付物，不属于 Vivado 的 HDL 设计源文件。

@@ -1,8 +1,25 @@
 Basys 3 矩阵计算台（真实 FPGA 收发）
 ====================================
 
-启动方式
---------
+首次准备（Windows）
+-------------------
+安装 Python 3（建议使用 Python 官方 Windows 安装程序，并安装 Python Launcher）。
+本项目在 Python 3.14、pySerial 3.5 环境运行验证过。
+在本文件夹打开 PowerShell，先安装依赖，再启动：
+
+  py -3 -E -m pip install -r requirements.txt
+  py -3 -E matrix_web.py
+
+如果 py 命令不存在或提示找不到已安装的 Python，但 python 命令可用：
+
+  python -E -m pip install -r requirements.txt
+  python -E matrix_web.py
+
+两条命令必须使用同一个 Python 环境。-E 用于忽略 Vivado 等软件设置的外部 Python 环境变量。
+不需要安装网页框架或 Node.js；此网页服务使用 Python 标准库，外部依赖只有 pySerial。
+
+日常启动与使用
+--------------
 1. 连接并给 Basys 3 供电，在 Vivado 中下载本项目最终的 matrix_uart_top.bit。
 2. 双击本文件夹内的“启动文件.bat”，浏览器会打开 http://127.0.0.1:8765。
 3. 在网页中选择实际串口，输入 M、K、N 和矩阵数据，点击“发送并计算”。
@@ -15,21 +32,30 @@ Basys 3 矩阵计算台（真实 FPGA 收发）
 
 文件说明
 --------
-启动文件.bat   ：双击启动入口，不显示终端窗口。
+启动文件.bat   ：双击启动入口，后台 Python 不保留终端窗口。
 matrix_web.html：完整网页界面，样式和浏览器脚本均在本文件内。
 matrix_web.py  ：本地网页服务、矩阵输入检查和串口调用。
 import time.py ：原终端程序，网页复用其中的帧封装、CRC 和结果解码函数。
+requirements.txt：Python 依赖列表，锁定已验证的 pySerial 3.5。
 
 以上 4 个文件要保持在同一文件夹内。虽然目前通过网页操作，仍不能删除 import time.py。
-本次整理只移动文件，未改变这 4 个文件的内容或 FPGA 通信协议。
+启动器只负责选择 Python；矩阵通信程序和 FPGA 通信协议未改变。
 
 运行环境与迁移
 --------------
-当前启动文件使用本机 D:\Tools\Python314\pythonw.exe，并带 -E 参数忽略外部 Python 环境变量。
-本机已安装 pySerial 3.5。pySerial 安装在电脑的 Python 环境中，不包含在此文件夹里。
-如果换电脑，需要安装 Python 和 pySerial，并把启动文件中的 Python 路径改成该电脑的实际路径。
-本机安装依赖的命令为：
-  "D:\Tools\Python314\python.exe" -E -m pip install pyserial
+双击启动器按以下顺序选择 Python，所有分支均保留 -E：
+1. 如果存在 D:\Tools\Python314\pythonw.exe，使用这个原开发环境。
+2. 否则检查 Windows Python Launcher 能否运行 Python 3，成功才使用 pyw.exe -3。
+3. 否则使用 PATH 中的 pythonw.exe。
+
+一般 Windows 电脑安装好 Python Launcher 后，不需要修改启动文件。
+如果有多个 Python 环境，请先用同一个环境安装 pySerial；双击无响应时，改用上面的终端命令查看报错。
+使用原开发环境的电脑，应在 PowerShell 中这样安装依赖和检查：
+
+  & "D:\Tools\Python314\python.exe" -E -m pip install -r requirements.txt
+  & "D:\Tools\Python314\python.exe" -E -c "import serial; print(serial.__version__)"
+
+pySerial 安装在电脑的 Python 环境中，不包含在本文件夹内。启动器不会自动安装软件或修改系统设置。
 
 本文件夹包含电脑端软件；上板使用的比特流保留在工程目录：
   ..\project_two_two_multiplying_unit.runs\impl_1\matrix_uart_top.bit
@@ -39,7 +65,15 @@ import time.py ：原终端程序，网页复用其中的帧封装、CRC 和结�
 “电脑端演示网页”：连接真实 FPGA，发送矩阵并接收硬件计算结果。
 “脉动阵列实验室-PulseLab”：用于观察逐拍数据流动和 PE 乘加过程的原理演示。
 
-整理后验证（2026-12-04）
-------------------------
-已通过：网页服务启动、同目录协议加载及 CRC 自检、页面加载、串口列表接口、无效输入拒绝和退出服务。
-验证结束后已关闭测试服务，未打开实体串口或再次执行 FPGA 上板矩阵运算。
+常见问题
+--------
+1. 提示没有 serial：给实际启动程序的 Python 安装 requirements.txt，而不是安装名为 serial 的其他包。
+2. 网页打不开：确认没有重复启动，打开 http://127.0.0.1:8765；保留终端报错用于排查。
+3. 串口拒绝访问：退出旧终端版计算程序或其他占用同一串口的软件；网页服务只在单笔计算期间打开串口。
+4. 等待 FPGA 回复超时：核对板卡供电、实际串口和是否已下载本项目 bit 文件；JTAG 配置在断电后丢失。
+5. 只有网页文件不能计算：请从 Python 启动服务，不要直接双击 matrix_web.html。
+
+已有验证（2026-12-04）
+----------------------
+电脑端归类时已通过网页服务启动、同目录协议加载及 CRC 自检、页面加载、串口列表、无效输入拒绝和退出服务。
+整理与启动器迁移检查没有打开实体串口或重复上板矩阵运算；真实上板成功由项目作者此前实测确认。
