@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basys 3 矩阵计算台</title>
+
+<style>
+:root {
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #17243a;
+  background: #f3f6fb;
+  font-size: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 36px 24px 50px;
+}
+
+header,
+.row,
+.card-head,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+header {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  color: #526b88;
+  font-size: 14px;
+  letter-spacing: .12em;
+}
+
+h1 {
+  font-size: 32px;
+  margin: 8px 0;
+}
+
+h2 {
+  font-size: 20px;
+  margin: 0;
+}
+
+p {
+  line-height: 1.65;
+  margin: 8px 0;
+  color: #526078;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #dce3ee;
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 28px #15294d06;
+}
+
+.card-head {
+  margin-bottom: 20px;
+}
+
+.chip {
+  color: #2758be;
+  background: #edf3ff;
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  color: #526078;
+  margin-bottom: 8px;
+}
+
+select,
+button,
+input {
+  font: inherit;
+}
+
+select {
+  width: 100%;
+  padding: 11px 38px 11px 12px;
+  border: 1px solid #ced7e5;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #17243a;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23526078' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+
+button {
+  border: 1px solid #ced7e5;
+  border-radius: 10px;
+  background: white;
+  color: #233a5b;
+  padding: 11px 16px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #f0f5ff;
+  border-color: #7898cf;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #8db5ff;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #275ce0;
+  color: white;
+  border-color: #275ce0;
+  font-weight: 600;
+  min-width: 180px;
+}
+
+.primary:hover:not(:disabled) {
+  background: #1749c3;
+  border-color: #1749c3;
+}
+
+.port-field {
+  flex: 1;
+  min-width: 180px;
+}
+
+.port-row {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+}
+
+.note {
+  font-size: 14px;
+}
+
+.dimensions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.matrices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.matrix-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.matrix-grid input {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  border: 1px solid #d4deed;
+  border-radius: 10px;
+  background: #f8faff;
+  padding: 14px 4px;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.matrix-grid input:focus {
+  background: #fff;
+}
+
+.matrix-grid input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.result-card {
+  border-top: 4px solid #275ce0;
+}
+
+.value {
+  padding: 17px 6px;
+  text-align: center;
+  border-radius: 10px;
+  background: #edf4ff;
+  color: #194ba7;
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  padding: 36px 12px;
+  text-align: center;
+  color: #697991;
+  border: 1px dashed #cbd6e6;
+  border-radius: 12px;
+}
+
+.status {
+  padding: 15px 18px;
+  border-radius: 12px;
+  background: #eaf0f8;
+  color: #314965;
+  line-height: 1.6;
+  margin: 18px 0;
+}
+
+.status.good {
+  background: #e4f5ed;
+  color: #155e3f;
+}
+
+.status.bad {
+  background: #fff0ed;
+  color: #9e302b;
+}
+
+.status.working {
+  background: #e9f0ff;
+  color: #234fa9;
+}
+
+details {
+  border-top: 1px solid #e0e6ef;
+  padding-top: 16px;
+  margin-top: 20px;
+}
+
+summary {
+  cursor: pointer;
+  color: #526078;
+  margin-bottom: 16px;
+}
+
+footer {
+  font-size: 14px;
+  color: #62718a;
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  main {
+    padding: 22px 14px;
+  }
+
+  header {
+    align-items: flex-start;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .matrices {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .port-row {
+    flex-wrap: wrap;
+  }
+
+  .value {
+    font-size: 20px;
+  }
+
+  .row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+  <header>
+    <div>
+      <div class="eyebrow">BASYS 3 · MATRIX LAB</div>
+      <h1>矩阵计算台</h1>
+      <p>在电脑上输入，让 FPGA 完成矩阵乘法。</p>
+    </div>
+
+    <button id="exit">退出程序</button>
+  </header>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>输入与连接</h2>
+      <span class="chip">4 × 4 脉动阵列</span>
+    </div>
+
+    <div class="port-row">
+      <div class="port-field">
+        <label for="port">开发板串口</label>
+        <select id="port" aria-label="开发板串口"></select>
+      </div>
+
+      <button id="refreshPorts">刷新串口</button>
+    </div>
+
+    <p class="note">
+      115200 · 8N1。选择串口后，点击计算才会打开连接。
+    </p>
+
+    <div class="dimensions">
+      <div>
+        <label for="m">M · A 的行数</label>
+        <select id="m"></select>
+      </div>
+
+      <div>
+        <label for="k">K · 共同维度</label>
+        <select id="k"></select>
+      </div>
+
+      <div>
+        <label for="n">N · B 的列数</label>
+        <select id="n"></select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="sample">填入非方阵示例</button>
+      <button id="random">随机填入 0～9</button>
+      <button id="zero">清零输入</button>
+    </div>
+  </section>
+
+  <div class="matrices">
+    <section class="card">
+      <div class="card-head">
+        <h2>矩阵 A</h2>
+        <span id="aSize" class="chip"></span>
+      </div>
+
+      <div id="aGrid" class="matrix-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>矩阵 B</h2>
+        <span id="bSize" class="chip"></span>
+      </div>
+
+      <div id="bGrid" class="matrix-grid"></div>
+    </section>
+  </div>
+
+  <div class="row">
+    <p>元素范围为整数 0～255，小矩阵自动补零后送入阵列。</p>
+    <button id="run" class="primary">发送并计算</button>
+  </div>
+
+  <div
+    id="status"
+    class="status"
+    role="status"
+    aria-live="polite"
+  >
+    正在读取本机串口列表…
+  </div>
+
+  <section class="card result-card">
+    <div class="card-head">
+      <h2>C · FPGA 返回结果</h2>
+      <span id="cSize" class="chip"></span>
+    </div>
+
+    <div id="resultGrid" class="empty">
+      等待 FPGA 返回结果
+    </div>
+
+    <div class="row" style="margin-top:16px">
+      <p id="resultMeta" class="note"></p>
+      <button id="download" disabled>下载结果 CSV</button>
+    </div>
+
+    <details id="referencePanel" hidden>
+      <summary>电脑参考值 · 仅用于独立校验</summary>
+      <div id="referenceGrid"></div>
+    </details>
+  </section>
+
+  <footer>
+    网页显示收到的 FPGA 结果；通信失败时会报错，
+    不使用电脑参考值代替。<br>
+    板上数码管独立记录硬件环节。
+    使用结束请点击“退出程序”，关闭本地服务。
+  </footer>
+
+</main>
+
+<script>
+const TOKEN = "__TOKEN__";
+const $ = id => document.getElementById(id);
+
+let state = {
+  a: [[1, 2, 3], [4, 5, 6]],
+  b: [[7, 8], [9, 10], [11, 12]]
+};
+
+let busy = false;
+let appClosed = false;
+let lastResult = null;
+
+
+function dimensions() {
+  return {
+    m: Number($("m").value),
+    k: Number($("k").value),
+    n: Number($("n").value)
+  };
+}
+
+
+function showStatus(text, kind = "") {
+  $("status").textContent = text;
+  $("status").className = "status " + kind;
+}
+
+
+function setBusy(value) {
+  busy = value;
+
+  document.querySelectorAll(
+    "input, select, button"
+  ).forEach(el => {
+    el.disabled = value;
+  });
+
+  $("download").disabled = value || !lastResult;
+  $("run").textContent = value
+    ? "请稍候…"
+    : "发送并计算";
+}
+
+
+function clearResult() {
+  lastResult = null;
+
+  $("resultGrid").className = "empty";
+  $("resultGrid").style.gridTemplateColumns = "";
+  $("resultGrid").textContent = "等待 FPGA 返回结果";
+
+  $("resultMeta").textContent =
+    "结果将直接来自开发板的串口回复。";
+
+  $("referencePanel").hidden = true;
+  $("referencePanel").open = false;
+  $("download").disabled = true;
+}
+
+
+function inputGrid(id, key, rows, cols) {
+  const old = state[key];
+
+  state[key] = Array.from(
+    {length: rows},
+    (_, i) => Array.from(
+      {length: cols},
+      (_, j) => old[i]?.[j] ?? 0
+    )
+  );
+
+  const grid = $(id);
+  grid.replaceChildren();
+
+  grid.style.gridTemplateColumns =
+    "repeat(" + cols + ", minmax(0, 1fr))";
+
+  state[key].forEach((row, i) => {
+    row.forEach((value, j) => {
+      const input = document.createElement("input");
+
+      input.type = "number";
+      input.min = "0";
+      input.max = "255";
+      input.step = "1";
+      input.inputMode = "numeric";
+      input.value = value;
+
+      input.setAttribute(
+        "aria-label",
+        "矩阵 " + key.toUpperCase()
+        + " 第" + (i + 1) + "行"
+        + "第" + (j + 1) + "列"
+      );
+
+      input.oninput = () => {
+        state[key][i][j] = input.value;
+        clearResult();
+        showStatus("输入已修改，请重新发送计算。");
+      };
+
+      grid.append(input);
+    });
+  });
+}
+
+
+function renderInputs() {
+  const {m, k, n} = dimensions();
+
+  $("aSize").textContent = m + " × " + k;
+  $("bSize").textContent = k + " × " + n;
+  $("cSize").textContent = m + " × " + n;
+
+  inputGrid("aGrid", "a", m, k);
+  inputGrid("bGrid", "b", k, n);
+
+  clearResult();
+}
+
+
+function numbers(key) {
+  return state[key].map((row, i) => {
+    return row.map((value, j) => {
+      const raw = String(value).trim();
+
+      if (!/^\d+$/.test(raw) || Number(raw) > 255) {
+        throw new Error(
+          "矩阵 " + key.toUpperCase()
+          + " 第" + (i + 1) + "行"
+          + "第" + (j + 1) + "列"
+          + "必须填 0～255 的整数。"
+        );
+      }
+
+      return Number(raw);
+    });
+  });
+}
+
+
+function outputGrid(id, matrix) {
+  const grid = $(id);
+
+  grid.replaceChildren();
+  grid.className = "matrix-grid output";
+
+  grid.style.gridTemplateColumns =
+    "repeat(" + matrix[0].length + ", minmax(0, 1fr))";
+
+  matrix.flat().forEach(value => {
+    const cell = document.createElement("div");
+
+    cell.className = "value";
+    cell.textContent = value;
+
+    grid.append(cell);
+  });
+}
+
+
+async function api(path, data) {
+  const controller = new AbortController();
+
+  const timer = setTimeout(
+    () => controller.abort(),
+    5000
+  );
+
+  try {
+    const options = {
+      signal: controller.signal
+    };
+
+    if (data !== undefined) {
+      options.method = "POST";
+
+      options.headers = {
+        "Content-Type": "application/json",
+        "X-Matrix-Token": TOKEN
+      };
+
+      options.body = JSON.stringify(data);
+    }
+
+    const response = await fetch(path, options);
+    const body = await response.json();
+
+    if (!response.ok) {
+      throw new Error(body.error || "请求失败");
+    }
+
+    return body;
+
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error(
+        "请求超时，请检查本地服务和开发板。"
+      );
+    }
+
+    if (error instanceof TypeError) {
+      throw new Error(
+        "无法连接本地服务，"
+        + "请使用“启动网页.bat”重新启动。"
+      );
+    }
+
+    throw error;
+
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+
+async function refreshPorts() {
+  if (busy || appClosed) return;
+
+  setBusy(true);
+
+  try {
+    const previous = $("port").value;
+    const {ports} = await api("/api/ports");
+
+    $("port").replaceChildren();
+
+    ports.forEach(item => {
+      const option = document.createElement("option");
+
+      option.value = item.device;
+      option.textContent =
+        item.device + " · " + item.description;
+
+      $("port").append(option);
+    });
+
+    const choice =
+      ports.find(p => p.device === previous)
+      || ports.find(p => p.device === "COM10")
+      || ports.find(p => /USB/i.test(p.description))
+      || ports[0];
+
+    if (choice) {
+      $("port").value = choice.device;
+
+      showStatus(
+        "已选择 " + choice.device
+        + "。点击计算时打开串口，结束后自动释放。"
+      );
+
+    } else {
+      showStatus(
+        "没有检测到串口。"
+        + "请连接并开启开发板，再刷新列表。",
+        "bad"
+      );
+    }
+
+  } catch (error) {
+    showStatus(error.message, "bad");
+
+  } finally {
+    setBusy(false);
+  }
+}
+
+
+$("run").onclick = async () => {
+  if (busy || appClosed) return;
+
+  let request;
+
+  try {
+    if (!$("port").value) {
+      throw new Error("请先选择开发板串口。");
+    }
+
+    request = {
+      ...dimensions(),
+      port: $("port").value,
+      a: numbers("a"),
+      b: numbers("b")
+    };
+
+  } catch (error) {
+    showStatus(error.message, "bad");
+    return;
+  }
+
+  clearResult();
+  setBusy(true);
+
+  showStatus(
+    "正在发送矩阵并等待 FPGA 回复…",
+    "working"
+  );
+
+  try {
+    const data = await api("/api/compute", request);
+
+    lastResult = data.result;
+
+    outputGrid("resultGrid", data.result);
+    outputGrid("referenceGrid", data.reference);
+
+    $("referencePanel").hidden = false;
+
+    $("resultMeta").textContent =
+      "请求 #" + data.seq
+      + " · 总耗时 " + data.elapsed_ms
+      + " ms（含串口通信）"
+      + " · 发送 " + data.request_bytes
+      + " / 接收 " + data.response_bytes + " 字节";
+
+    showStatus(
+      data.verified
+        ? "计算完成：帧头、序号、CRC 及矩阵结果检查均通过。"
+        : "通信校验通过，但 FPGA 结果与电脑参考值不一致。"
+          + "请展开参考值查看。",
+      data.verified ? "good" : "bad"
+    );
+
+    if (!data.verified) {
+      $("referencePanel").open = true;
+    }
+
+  } catch (error) {
+    showStatus(error.message, "bad");
+
+  } finally {
+    setBusy(false);
+  }
+};
+
+
+$("refreshPorts").onclick = refreshPorts;
+
+
+// 填充三个尺寸下拉框。
+["m", "k", "n"].forEach(id => {
+  for (let value = 1; value <= 4; value++) {
+    const option = document.createElement("option");
+
+    option.value = value;
+    option.textContent = value;
+
+    $(id).append(option);
+  }
+
+  $(id).onchange = () => {
+    renderInputs();
+
+    showStatus(
+      "尺寸已更新，请检查矩阵元素后发送。"
+    );
+  };
+});
+
+$("m").value = "2";
+$("k").value = "3";
+$("n").value = "2";
+
+
+// 非方阵示例。
+$("sample").onclick = () => {
+  $("m").value = "2";
+  $("k").value = "3";
+  $("n").value = "2";
+
+  state = {
+    a: [[1, 2, 3], [4, 5, 6]],
+    b: [[7, 8], [9, 10], [11, 12]]
+  };
+
+  renderInputs();
+
+  showStatus(
+    "已填入非方阵示例，"
+    + "点击“发送并计算”读取 FPGA 结果。"
+  );
+};
+
+
+function fillInputs(random) {
+  for (const key of ["a", "b"]) {
+    state[key] = state[key].map(row => {
+      return row.map(() => {
+        return random
+          ? Math.floor(Math.random() * 10)
+          : 0;
+      });
+    });
+  }
+
+  renderInputs();
+
+  showStatus(
+    random
+      ? "已填入 0～9 的随机整数。"
+      : "网页输入已清零，尚未向 FPGA 发送数据。"
+  );
+}
+
+$("random").onclick = () => fillInputs(true);
+$("zero").onclick = () => fillInputs(false);
+
+
+// 导出实际收到的 FPGA 结果。
+$("download").onclick = () => {
+  if (!lastResult) return;
+
+  const csv = lastResult
+    .map(row => row.join(","))
+    .join("\r\n");
+
+  const url = URL.createObjectURL(
+    new Blob(
+      ["\uFEFF" + csv],
+      {type: "text/csv;charset=utf-8"}
+    )
+  );
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "FPGA_result.csv";
+
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  setTimeout(
+    () => URL.revokeObjectURL(url),
+    1000
+  );
+};
+
+
+// 退出后台服务。
+$("exit").onclick = async () => {
+  if (busy || appClosed) return;
+
+  setBusy(true);
+
+  try {
+    await api("/api/shutdown", {});
+
+    appClosed = true;
+    $("run").textContent = "程序已退出";
+
+    showStatus(
+      "本地服务已退出，可以关闭网页。"
+      + "再次使用时双击“启动网页.bat”。"
+    );
+
+  } catch (error) {
+    setBusy(false);
+    showStatus(error.message, "bad");
+  }
+};
+
+
+// 页面初始化。
+renderInputs();
+refreshPorts();
+</script>
+
+</body>
+</html>

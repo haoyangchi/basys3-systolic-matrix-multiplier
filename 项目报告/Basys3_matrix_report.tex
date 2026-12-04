@@ -1,0 +1,186 @@
+% 编译方式：XeLaTeX，连续编译两次以更新页码。
+% 本文件无需外部图片；框图由 TikZ 绘制。
+% 未填写姓名、学号、课程名称，避免编造提交信息。
+\documentclass[UTF8,11pt,a4paper,fontset=windows]{ctexart}
+\usepackage[left=22mm,right=22mm,top=20mm,bottom=20mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,multirow}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{fancyhdr,lastpage,enumitem,hyperref}
+\definecolor{ink}{HTML}{19334D}
+\definecolor{accent}{HTML}{176E88}
+\definecolor{soft}{HTML}{EDF5F8}
+\definecolor{muted}{HTML}{596B7B}
+\definecolor{line}{HTML}{D6E3EB}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,
+  pdftitle={基于 Basys 3 的脉动阵列矩阵计算系统},
+  pdfsubject={项目简报：设计、构建、验证及 AI 辅助分工}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}BASYS 3\quad /\quad 脉动阵列矩阵计算系统}
+\fancyhead[R]{\small\sffamily\color{muted}项目报告}
+\fancyfoot[L]{\small\color{muted}2026 年 12 月 3 日}
+\fancyfoot[R]{\small\color{muted}\thepage\ /\ \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\ctexset{section={format=\large\bfseries\sffamily\color{ink},
+  beforeskip=13pt,afterskip=7pt},subsection={format=\normalsize\bfseries\color{ink},
+  beforeskip=9pt,afterskip=5pt}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{4pt}
+\linespread{1.17}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.27}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{{\small\ttfamily\detokenize{#1}}}
+\newcommand{\lead}[1]{\noindent{\sffamily\color{accent}\bfseries #1}\par}
+\newcommand{\note}[1]{\noindent{\footnotesize\color{muted}#1}\par}
+\setlist[enumerate]{leftmargin=2em,itemsep=3pt,topsep=3pt,parsep=0pt}
+
+\begin{document}
+\thispagestyle{fancy}
+\noindent{\small\sffamily\color{accent}\bfseries FPGA DIGITAL SYSTEM\quad /\quad 项目简报}\par
+\vspace{2mm}
+\noindent{\fontsize{23}{31}\selectfont\bfseries\color{ink}基于 Basys 3 的\\脉动阵列矩阵计算系统}\par
+\vspace{1mm}
+\noindent{\large\color{muted}从计算核心到电脑与 FPGA 的完整交互}\par
+\vspace{3mm}
+\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+\vspace{2mm}\textbf{项目概述}\quad 本项目以 $4\times4$ 脉动阵列为计算核心，实现了网页输入矩阵、串口下发、FPGA 运算、结果回传与校验的完整流程，并用 LED 提示状态、四位数码管记录任务环节。计算部分由本人主要编写与调试，通信、电脑端及配套功能在 AI 辅助下完成。\vspace{2mm}}}
+
+\section{目标与系统结构}
+系统支持计算 $C=A_{M\times K}B_{K\times N}$，其中 $M,K,N\in\{1,2,3,4\}$，输入元素为 $0\sim255$ 的无符号整数。电脑端将较小或非方阵补零为 $4\times4$，计算后截取有效的 $M\times N$ 区域，因此无需为每种尺寸重新生成硬件。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{27mm}Y p{24mm}Y@{}}
+\toprule
+\rowcolor{soft}硬件平台 & Digilent Basys 3 & 开发工具 & Vivado 2019.1 \\
+FPGA 器件 & \code{xc7a35tcpg236-1} & 系统时钟 & 100 MHz \\
+计算阵列 & 16 个 PE，$4\times4$ & 数据位宽 & 输入 8 位，结果 18 位 \\
+电脑连接 & 板载 USB--UART & 串口格式 & 115200 bit/s，8N1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Latex,
+  box/.style={draw=line,fill=soft,rounded corners=2pt,align=center,
+    minimum height=12mm,text width=34mm,inner sep=3pt},
+  arr/.style={->,thick,draw=accent},both/.style={<->,thick,draw=accent}]
+\node[box] (web) {浏览器网页\\输入矩阵／显示结果};
+\node[box,right=21mm of web] (pc) {Python 本地服务\\协议封装／结果校验};
+\node[box,right=21mm of pc] (ctrl) {FPGA 通信控制器\\接收／校验／回传};
+\node[box,below=13mm of ctrl] (core) {错拍供数 + 16 个 PE\\矩阵乘加运算};
+\node[box,below=13mm of pc] (disp) {四位数码管\\记录真实完成环节};
+\draw[both] (web)--node[above,font=\scriptsize]{本机 HTTP}(pc);
+\draw[both] (pc)--node[above,font=\scriptsize]{USB--UART}(ctrl);
+\draw[both] (ctrl)--(core);
+\draw[arr] (ctrl.south west)--node[above,sloped,font=\scriptsize]{progress}(disp.north east);
+\end{tikzpicture}
+\end{center}
+\note{图 1\quad 结果由 FPGA 回传至电脑；电脑另算参考值，仅用于比较和校验。}
+
+\section{计算核心的设计原理}
+每个 PE 固定对应一个输出元素，执行乘加并寄存转发输入。A 沿行向右流动，B 沿列向下流动；相邻 PE 每拍传递一次数据，形成逐拍推进的计算波前。
+\[
+ C_{ij}=\sum_{k=0}^{3}A_{ik}B_{kj},\qquad
+ \mathrm{acc}_{ij}\leftarrow\mathrm{acc}_{ij}+a_{\mathrm{in}}b_{\mathrm{in}}.
+\]
+阵列保留四路 \code{ain} 和四路 \code{bin}。它们是 FPGA 内部连接线，由 \code{matrix_feeder.sv} 从矩阵缓存错拍供数，无需全部引出到板外。最大累加值为 $4\times255^2=260100<2^{18}$，因此 18 位无符号结果能够覆盖当前输入范围。
+
+\newpage
+\lead{设计细节\quad /\quad 从一次请求到一次完整运算}
+\section{时序、通信与状态显示}
+\textbf{计算时序。}以核心接受 \code{start} 的上升沿为 $E_0$，\code{busy} 表示计算正在进行，\code{done} 是输出结果已锁存的单拍脉冲。按当前 \code{EN=1} 连续运行的连接方式，时序如下。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{20mm}Y@{}}
+\toprule
+\rowcolor{soft}时钟沿 & 发生的操作 \\
+$E_0$ & 接受启动，清零 PE 内部累加器及转发寄存器；\code{busy=1}。\\
+$E_1\sim E_7$ & 供数模块向四行、四列错拍送数；PE 同步乘加并转发。\\
+$E_8\sim E_{10}$ & 边界输入为零，阵列内部继续传递剩余数据并完成乘加。\\
+$E_{11}$ & 锁存全部结果到输出 C；\code{busy=0}，\code{done=1}。\\
+$E_{12}$ & \code{done} 回到 0，结果保持，等待下一次请求。\\
+\bottomrule
+\end{tabularx}
+\end{center}
+第 $(i,j)$ 个 PE 在 $E_{1+i+j+k}$ 处理第 $k$ 项，故最后一项在 $E_{10}$ 完成，下一拍统一锁存输出。从 $E_0$ 到 $E_{11}$ 为 11 个周期，在 100 MHz 下为 110 ns；这一数值不包含串口及电脑端耗时。新任务自动清零 PE，不需要每次手动复位；完成后也不会立即清空输入缓存和输出结果。
+
+\textbf{通信协议。}\code{uart_rx.sv} 和 \code{uart_tx.sv} 负责串行位与字节之间的转换，\code{matrix_uart_controller.sv} 负责识别帧头、保存数据、校验、启动运算及回传。输入矩阵和输出矩阵均按列优先排列。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{22mm}Y p{17mm}@{}}
+\toprule
+\rowcolor{soft}通信帧 & 帧结构 & 总长度 \\
+请求下发 & \code{A5 5A} + 序号 + A 的 16 字节 + B 的 16 字节 + CRC & 36 字节 \\
+结果回传 & \code{5A A5} + 序号 + 16 个结果（各 3 字节）+ CRC & 52 字节 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+结果按低字节在前编码。CRC-8 使用多项式 \code{0x07}、初值 0，覆盖序号和数据；其作用是检查传输差错。电脑还独立计算参考矩阵，比较 FPGA 返回值，从而区分通信检查与算术检查。
+
+\textbf{LED 状态指示。}顶层使用四个 LED：LED0 接 \code{!RST}，表示复位已释放；LED1 接 \code{core_busy || tx_busy}，表示正在计算或发送字节，不含接收阶段；LED2 接 \code{result_seen}，记录计算完成；LED3 接 \code{error_seen}，记录接收帧错误、帧内等待超时或 CRC 失败。LED2、LED3 在复位或下一次请求 CRC 通过时清零。LED1 未延长亮灯时间，短暂活动可能不易看清。
+
+\textbf{四位数码管。}与 LED 状态提示配合，\code{progress[3:0]} 记录四个任务环节，对应显示：
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{22mm}Y@{}}
+\toprule
+\rowcolor{soft}显示 & 实际触发事件 \\
+\code{1---} & 收到完整请求帧头；新任务重新开始记录。\\
+\code{12--} & 请求 CRC 通过，并发出核心启动信号。\\
+\code{123-} & 检测到核心 \code{done}，计算结果已就绪。\\
+\code{1234} & 最后一个回复字节发送完成。\\
+\bottomrule
+\end{tabularx}
+\end{center}
+复位时各位熄灭，释放复位后初始显示 \code{----}，最终记录保持至下一任务或复位。显示驱动每 1 ms 切换一位，约 4 ms 扫描一轮；中间环节可能很短，但不会为显示而拖慢计算或人为回放。
+
+\textbf{电脑端。}网页负责矩阵编辑和结果展示，Python 本地服务通过 pySerial 操作串口；pySerial 是 Python 的串口通信库。启动入口使用 \code{pythonw}，日常操作可在浏览器完成。页面显示 FPGA 返回矩阵，并单独标注参考值与校验结果。
+
+\newpage
+\lead{工程实践\quad /\quad 构建过程、验证与贡献说明}
+\section{项目构建过程}
+项目按“计算单元、阵列、供数控制、通信系统、交互界面”的顺序推进，将 testbench 中的输入激励转化为可综合硬件。
+\begin{enumerate}
+\item \textbf{建立计算基础：}从 $2\times2$ 矩阵乘法与仿真入手，确定复位、位宽和乘加行为，再扩展为 16 个 PE 的 $4\times4$ 阵列。
+\item \textbf{形成独立计算模块：}加入拍计数及 \code{start/busy/done}，把仿真的错拍供数移入 \code{matrix_feeder.sv}，由 \code{matrix_compute_top.sv} 连接供数器与阵列。
+\item \textbf{完成电脑与板卡通信：}增加 UART、帧协议和输入缓存，以 Python 程序收发和校验数据，再完成 XDC 约束、综合、实现与比特流下载，进行上板联调。
+\item \textbf{完善使用体验：}以 LED 指示状态，再加入数码管环节记录和本地网页；简化供数计数器，移除冗余外部 clear 接口，保留启动时的 PE 清零；排查页面文件名不匹配、串口占用等问题。
+\end{enumerate}
+
+\section{验证结果与实现情况}
+\textbf{仿真验证：}计算核心连续三次运行且中间不复位，单位矩阵、全 255 输入和零矩阵测试及 $E_0\sim E_{12}$ 握手检查均通过。全 255 算例各输出为 260100，覆盖当前最大累加值。
+
+\textbf{实现验证：}2026 年 12 月 3 日的 Vivado 报告显示，100 MHz 约束下最差建立时间裕量 WNS 为 $+0.136$ ns，TNS 为 0；最差保持时间裕量 WHS 为 $+0.131$ ns。DRC 检查为 0 个错误，比特流生成成功。布局后资源统计如下。
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+\rowcolor{soft}资源 & 已使用 & 可用 & 占用率 \\
+Slice LUT & 1843 & 20800 & 8.86\% \\
+Slice Register & 1220 & 41600 & 2.93\% \\
+Bonded IOB & 20 & 106 & 18.87\% \\
+DSP / Block RAM Tile & 0 / 0 & 90 / 50 & 0\% / 0\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\note{16 个 PE 是逻辑运算单元，不等于使用 16 个 DSP；本次实现报告中的 DSP 使用量为 0。}
+
+\textbf{上板验证：}本人实测确认，网页成功接收到 FPGA 返回矩阵，校验通过，板上数码管最终显示 \code{1234}，电脑输入、硬件计算、结果回传与环节记录的完整流程已打通。此项为上板结果，区别于仿真和实现工具检查。
+
+\section{完成分工与项目认识}
+\textbf{本人主要完成：}计算部分 RTL 的编写与调试，包括 PE 乘加、阵列连接、错拍供数和计算控制，并参与仿真、接口核对与上板验证；过程中使用 AI 进行原理解释、代码检查和问题分析。
+
+\textbf{AI 辅助完成：}UART、通信控制与协议、Python 串口程序、网页、数码管等配套代码，以及部分测试、排错和报告整理。本人负责接口接入、运行核对与实测确认。
+
+项目形成了包含数据通路、时序控制、外设通信和人机交互的小型数字系统。目前限于各维不超过 4 的无符号整数矩阵，后续可扩展分块计算、数值格式并优化传输。现阶段尚未证明相对电脑软件的整体性能优势。
+
+\vspace{2mm}
+\note{依据：工程源码、核心仿真记录、布局与布线报告及本人上板结果。报告撰写与 LaTeX 排版使用 AI 辅助。}
+\end{document}

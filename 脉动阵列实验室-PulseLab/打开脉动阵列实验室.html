@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#10191d">
+  <title>脉动阵列实验室 · Pulse Lab</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #10171c;
+  --panel: #1a252b;
+  --screen: #101a1e;
+  --border: #35444b;
+  --hair: #344249;
+  --text: #eff4ef;
+  --muted: #b0bfbf;
+  --dim: #9baeb1;
+  --lime: #d1ef97;
+  --green: #8be3b7;
+  --orange: #ffac90;
+  --ui: Inter, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --mono: "Cascadia Mono", "IBM Plex Mono", Consolas, "Microsoft YaHei UI", monospace;
+  font: 16px/1.5 var(--ui);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--text); min-height: 100vh;
+  background: radial-gradient(ellipse at 20% -6%,#213538ab,transparent 53rem),var(--bg);
+}
+button, input, select, textarea { font: inherit; }
+button, select, input[type="range"] { cursor: pointer; }
+button:disabled { cursor: default; opacity: .45; }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+::selection { background: #a8cf85; color: #16251a; }
+.sprite, .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.shell { max-width: 1460px; padding: 0 clamp(16px,3.8vw,64px); margin: auto; }
+svg:not(#board):not(#wave) { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+
+.mast { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--hair); }
+.brand { display: inline-flex; gap: 0; align-items: center; color: var(--text); font: 800 17px/1 var(--ui); letter-spacing: -.06em; text-decoration: none; }
+.brand > span:last-child { font-weight: 400; color: #c6d3ce; }
+.emblem { display: grid; place-items: center; width: 26px; height: 26px; margin-right: 9px; border-radius: 8px; color: #203125; background: linear-gradient(145deg,#dff6ae,#b6d893); }
+.emblem svg { width: 20px; height: 20px; }
+nav { display: flex; align-items: center; gap: clamp(15px,2.2vw,32px); }
+nav a { color: var(--muted); padding-block: 8px; text-decoration: none; font-size: .83rem; }
+nav a:hover { color: var(--lime); }
+
+.intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0 20px; }
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: clamp(1.85rem,3vw,2.85rem); line-height: 1.14; letter-spacing: -.06em; font-weight: 750; }
+h1 span { font-weight: 400; color: #bdcfc5; }
+.intro-text p { color: var(--muted); font-size: .91rem; margin-top: 8px; }
+.controls { display: flex; align-items: center; gap: clamp(15px,2vw,30px); }
+.action-group,.matrix-actions { display: flex; gap: 7px; align-items: center; }
+.btn,select {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 39px; padding: 7px 12px; white-space: nowrap;
+  border: 1px solid #44535a; border-radius: 9px; color: var(--text);
+  background-color: #27343a; line-height: 1.3; font-size: .88rem;
+}
+.btn svg { width: 17px; height: 17px; flex: none; }
+.btn:not(:disabled):hover,select:hover { border-color: #74867e; background-color: #334149; }
+.btn.primary { background: var(--lime); color: #1b2b20; border-color: var(--lime); font-weight: 700; padding-inline: 18px; }
+.btn.primary:not(:disabled):hover { background: #e1f9b1; border-color: #e1f9b1; }
+.btn.reset { border-color: transparent; color: #cbd4d0; background: transparent; }
+.speed { width: clamp(115px,12vw,172px); display: grid; grid-template-columns: 1fr; gap: 2px; }
+.speed label,.speed-limits { display: flex; align-items: baseline; justify-content: space-between; }
+.speed label { color: var(--muted); font-size: .79rem; }
+.speed output { color: var(--lime); font: 600 .83rem var(--mono); }
+.speed input { width: 100%; margin: 0; height: 15px; accent-color: var(--lime); }
+.speed-limits { color: var(--dim); font: .68rem var(--mono); }
+.panel {
+  background: linear-gradient(122deg,#1d2a30,#19242a 72%); border: 1px solid var(--border);
+  border-radius: 16px; box-shadow: 0 8px 26px #05101526, inset 0 1px 0 #e5fff906;
+}
+.workbench { display: grid; grid-template-columns: minmax(0,1fr) minmax(279px,27%); gap: 14px; align-items: stretch; }
+.workbench > *,.operands { min-width: 0; }
+.section-head,.heading,.probe-title,.history-title,.timing-row,.mat-name { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.section-head { padding: 14px 18px 11px; }
+.heading { justify-content: flex-start; }
+.section-icon { flex: none; width: 20px; height: 20px; color: #c4d6c2; }
+h2 { font-size: 1.17rem; line-height: 1.4; letter-spacing: -.025em; }
+.state-pill { padding: 2px 10px; color: #c0d0c8; border: 1px solid #53655f; border-radius: 100px; font-size: .77rem; background: #22332e; }
+.state-pill.running { border-color: #8da785; color: #d6f1a1; }
+.readout { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0 18px 11px; padding: 7px 0; border-block: 1px solid var(--hair); }
+.readout > div { display: flex; align-items: baseline; justify-content: flex-start; gap: clamp(6px,1vw,16px); }
+.readout > div + div { border-left: 1px solid var(--hair); padding-left: clamp(8px,1.6vw,25px); }
+.readout small { font-size: .78rem; color: var(--muted); }
+.readout strong,.readout i { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.readout strong { font-size: 1.14rem; font-weight: 600; white-space: nowrap; line-height: 1.25; }
+.readout i { color: var(--dim); font-weight: 400; font-size: .75rem; font-style: normal; }
+
+.monitor { margin: 0 11px; overflow: hidden; border: 1px solid #394a4e; border-radius: 10px; background: var(--screen); box-shadow: inset 0 2px 9px #040b0f54; }
+.timing { padding: 8px 14px 0; border-bottom: 1px solid #33454a; background: linear-gradient(110deg,#172326,#121e22); }
+.timing-row { font-size: .81rem; color: var(--muted); line-height: 1.2; }
+.timing-row > span { display: inline-flex; gap: 7px; align-items: center; }
+.timing-row svg { width: 17px; height: 17px; color: var(--orange); }
+.clock b { font: 600 .79rem var(--mono); color: var(--orange); }
+.clock small { padding-left: 9px; border-left: 1px solid var(--hair); font-size: .73rem; color: var(--dim); }
+#wave {
+  display: block; width: 100%; height: 44px; margin-top: 2px;
+  background-image: linear-gradient(0deg,transparent 95%,#91b0a710 95%),linear-gradient(90deg,transparent 95%,#91b0a710 95%); background-size: 13px 11px;
+}
+#phase { padding: 1px 0 4px; min-height: 1.35em; font: .75rem/1.3 var(--ui); color: #e5bdac; }
+.array-view {
+  display: grid; place-items: center; min-width: 0; overflow: hidden;
+  background-color: #101a1f;
+  background-image: radial-gradient(ellipse at 55% 48%,#304c4129,transparent 66%),radial-gradient(circle at 1px 1px,#61757345 .7px,transparent 1px);
+  background-size: auto,13px 13px;
+}
+#board { display: block; width: 100%; height: auto; max-height: clamp(320px,52vh,500px); font-family: var(--mono); user-select: none; }
+#board text { pointer-events: none; }
+.pe { cursor: pointer; }
+.pe:focus { outline: none; }
+.pe-body { fill: url(#chip-idle); stroke: #637681; stroke-width: 1.35; }
+.pe-name { fill: #c0d2d0; font-size: 13px; }
+.pe-sum { fill: #edf3ef; font-size: 20px; font-weight: 650; letter-spacing: -.025em; }
+.pe.done .pe-body { fill: url(#chip-done); stroke: #71917d; }
+.pe.live .pe-body {
+  fill: url(#chip-live); stroke: #c4e99b; stroke-width: calc(1.4px + var(--beat,0) * 1.3px);
+  filter: drop-shadow(0 0 calc(5px * var(--beat,0)) #baf99a9e);
+}
+.pe.live .pe-name { fill: #d7ebcb; }
+.pe.live .pe-sum { fill: #edffc7; }
+.pe.selected .pe-body,.pe:hover .pe-body,.pe:focus-visible .pe-body { stroke: #deffab; stroke-width: 2.4; }
+.pe:focus-visible .pe-body { stroke: #fff; stroke-dasharray: 6 2; }
+.pe-mark { visibility: hidden; fill: #e5ffa9; }
+.pe.selected .pe-mark { visibility: visible; }
+.wire-a { stroke: #648f80; }.wire-b { stroke: #987c6c; }
+.lane-name { fill: #acbfbe; font: 12px var(--mono); }
+.port-txt { font: 650 14px var(--mono); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: #cad7d0; font-size: .78rem; margin: 9px 18px 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .hint { margin-left: auto; color: var(--dim); }
+.line { width: 15px; height: 2px; border-radius: 1px; }
+.line.a,.dot.a { background: var(--green); }.line.b,.dot.b { background: var(--orange); }
+.chip-key { width: 10px; height: 10px; border: 1px solid var(--lime); border-radius: 3px; background: #43583a; }
+
+.inspector .section-head { border-bottom: 1px solid var(--hair); }
+.inspector .section-icon { color: var(--lime); }
+.probe-body { padding: 14px 17px; }
+.probe-title strong { font: 650 1.45rem/1.1 var(--mono); letter-spacing: -.065em; }
+.probe-title span,.pair span,.acc span,.history-title > span,.probe-foot,.detail-note { font-size: .80rem; color: var(--muted); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 8px; }
+.pair > div { border: 1px solid #3b574f; border-radius: 8px; background: #1c302c; padding: 7px 11px; }
+.pair > div + div { border-color: #59463e; background: #322822; }
+.pair span { display: flex; align-items: center; gap: 6px; color: var(--green); }
+.pair > div + div span { color: var(--orange); }
+.dot { width: 6px; height: 6px; border-radius: 100%; }
+.pair strong { display: block; margin-top: 1px; font: 650 1.22rem var(--mono); }
+.acc { position: relative; padding: 10px 13px 12px; border: 1px solid #4d6151; border-radius: 9px; background: linear-gradient(135deg,#2a3c31,#20312c); }
+.acc span { display: flex; justify-content: space-between; color: #c6d6c4; }
+.acc b { color: #b7cb9d; font: 1.05rem var(--mono); }
+.acc strong { display: block; color: var(--lime); font: 650 clamp(2rem,2.7vw,2.7rem)/1.23 var(--mono); letter-spacing: -.065em; }
+.acc small { display: block; color: #d1dbc9; font: .80rem/1.4 var(--mono); }
+.history-title { margin-top: 17px; }
+h3 { font-size: .91rem; }
+.history-title > span { font-family: var(--mono); }
+#history { padding: 0; margin: 6px 0 0; list-style: none; }
+#history li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px; min-height: 29px; border-top: 1px solid var(--hair); color: var(--dim); font: .78rem/1.35 var(--mono); }
+#history li.real { color: var(--text); }
+.history-k,#history time { color: var(--dim); font-size: .73rem; }
+#history time { text-align: right; }
+.probe-foot { padding-top: 9px; margin-top: 3px; border-top: 1px solid var(--hair); line-height: 1.55; }
+
+.operands { margin-top: 14px; padding-bottom: 13px; }
+.operands .section-head { padding-bottom: 12px; }
+.matrix-actions select { display: block; appearance: none; padding-right: 29px; background: #27343a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23bdcfbf'/%3E%3C/svg%3E") no-repeat right 9px center; }
+.matrices { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 11px; margin-inline: 17px; }
+.matrix-box { min-width: 0; padding: 10px 13px; border: 1px solid #34434a; border-radius: 9px; background: #152025; }
+.mat-name { margin-bottom: 6px; color: var(--muted); font-size: .76rem; }
+.mat-name b { color: var(--green); font: 650 1.05rem var(--mono); }
+.matrix-box:nth-child(2) b { color: var(--orange); }.matrix-box:nth-child(3) b { color: var(--lime); }
+.matrix-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 2px; text-align: center; font: .9rem/1.65 var(--mono); font-variant-numeric: tabular-nums; }
+.matrix-grid span { border-radius: 4px; }
+.matrix-grid .pad { color: #91a3a4; }
+.matrix-grid .aNow { outline: 1px solid var(--green); background: #22392f; color: var(--green); }
+.matrix-grid .bNow { outline: 1px solid var(--orange); background: #3a2c25; color: var(--orange); }
+.matrix-grid .pos { outline: 1px solid var(--lime); color: var(--lime); }
+.matrix-grid .ready { background: #2b3e2f; color: var(--lime); }
+.detail-note { margin: 9px 18px 0; }
+footer { display: flex; justify-content: space-between; gap: 12px; padding: 14px 1px 19px; color: var(--dim); font-size: .76rem; }
+footer span:first-child { font: 600 .84rem var(--ui); }
+dialog { width: min(560px,94vw); max-height: 88vh; overflow: auto; padding: 20px; color: var(--text); background: var(--panel); border: 1px solid #52665d; border-radius: 15px; box-shadow: 0 24px 100px #0009; }
+dialog::backdrop { background: #080d11be; }
+dialog .section-head { padding: 0; }
+dialog p { margin: 13px 0; font-size: .91rem; color: var(--muted); }
+.edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.edit-grid label { color: var(--green); font-size: .9rem; }
+.edit-grid label + label { color: var(--orange); }
+.edit-grid textarea { display: block; width: 100%; resize: vertical; border: 1px solid #4a5c5e; border-radius: 7px; background: var(--screen); color: var(--text); padding: 9px; margin-top: 5px; font: 1rem/1.5 var(--mono); }
+.error { color: #ffb897; }
+.error:empty { margin: 11px 0; }
+
+@media (max-width: 1100px) {
+  .shell { padding-inline: 20px; }
+  .workbench { grid-template-columns: minmax(0,1fr) minmax(255px,28%); }
+  .controls { gap: 13px; }
+  .intro-text p { font-size: .85rem; }
+  .history-k,#history time { font-size: .7rem; }
+}
+@media (max-width: 875px) {
+  .intro { flex-wrap: wrap; gap: 14px; padding: 17px 0; }
+  .controls { justify-content: space-between; flex: 1 1 390px; }
+  .workbench { grid-template-columns: minmax(0,1fr) 240px; gap: 10px; }
+  .readout > div { flex-direction: column; gap: 0; }
+  .legend .hint { display: none; }
+  .probe-body { padding-inline: 12px; }
+  .matrices { gap: 7px; }
+}
+@media (max-width: 730px) {
+  .shell { padding-inline: 12px; }
+  .mast { min-height: 44px; }
+  .workbench { grid-template-columns: 1fr; gap: 12px; }
+  .intro { display: grid; gap: 13px; }
+  .intro-text p { margin-top: 5px; }
+  .controls { gap: 12px; }
+  .speed { width: clamp(100px,25vw,185px); }
+  .section-head { padding: 12px 13px 9px; }
+  .readout { margin-inline: 13px; }
+  .readout > div { flex-direction: row; gap: 7px; }
+  .probe-body { padding: 11px 13px; }
+  .inspector .probe-body { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-content: start; column-gap: 12px; }
+  .probe-title,.probe-foot { grid-column: 1 / -1; }
+  .pair { grid-column: 1; grid-row: 2; margin: 9px 0 6px; }
+  .acc { grid-column: 1; grid-row: 3; }
+  .history-title { grid-column: 2; grid-row: 2; align-self: start; margin-top: 8px; }
+  #history { grid-column: 2; grid-row: 2 / 4; margin-top: 32px; }
+  .probe-foot { margin-top: 9px; padding-top: 7px; }
+  .matrices { margin-inline: 12px; }
+  .matrix-box { padding: 8px; }
+  .matrix-grid { font-size: .81rem; }
+  .legend { margin-inline: 13px; }.legend .hint { display: inline-flex; }
+  .detail-note { margin-inline: 13px; }
+}
+@media (max-width: 560px) {
+  .mast nav { gap: 16px; }
+  .readout > div { flex-direction: column; gap: 0; }
+  .monitor { margin-inline: 5px; }
+  .timing { padding-inline: 8px; }
+  .legend { font-size: .74rem; gap: 5px 12px; }
+  #board { max-height: none; }
+  .pe-name { font-size: 16px; }.pe-sum { font-size: 21px; }
+  .port-txt { font-size: 16px; }
+  #board text[font-size="12"],#board .lane-name { font-size: 15px; }
+  .operands .section-head { align-items: start; flex-wrap: wrap; }
+  .matrix-actions { flex-wrap: wrap; }
+  .matrix-actions .btn,.matrix-actions select { min-height: 35px; font-size: .81rem; }
+  .matrices { grid-template-columns: 1fr; }
+  .matrix-grid { font-size: .91rem; }
+}
+@media (min-width: 561px) and (max-width: 680px) {
+  .matrices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .matrix-box:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 430px) {
+  .controls { flex-wrap: wrap; gap: 8px; }
+  .action-group { flex: 1 0 100%; }
+  .action-group .btn { flex: 1; }
+  .speed { width: 100%; grid-template-columns: auto minmax(90px,1fr); column-gap: 13px; align-items: center; }
+  .speed label { gap: 7px; grid-row: 1/3; }
+  .speed-limits { font-size: .66rem; }
+  .legend .hint { display: none; }
+  .inspector .probe-body { display: block; }
+  .history-title { margin-top: 12px; } #history { margin-top: 4px; }
+  .history-k,#history time { font-size: .76rem; }
+  .edit-grid { grid-template-columns: 1fr; }
+  footer { flex-wrap: wrap; }
+}
+
+</style>
+  
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M1 13h5l3-9 5 16 3-9 2 2h4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5v14m10-14v14" stroke-width="4"/></symbol>
+  <symbol id="i-step" viewBox="0 0 24 24"><path d="m4 5 11 7-11 7zM19 5v14"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4.7 10a8 8 0 1 1 1.2 7.2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14.5 5.5 4 4M4 20l4.5-1 12-12a2.8 2.8 0 0 0-4-4l-12 12z"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 16h4V7h6v9h6V7h4"/></symbol>
+  <symbol id="i-scope" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5v5m0 11v5M1.5 12h5m11 0h5"/></symbol>
+  <symbol id="i-array" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="15" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 6h6M9 18h6M6 9v6m12-6v6"/></symbol>
+  <symbol id="i-matrix" viewBox="0 0 24 24"><path d="M7 3H4v18h3m10-18h3v18h-3M8 9h2m4 0h2m-8 6h2m4 0h2"/></symbol>
+</defs></svg>
+<div class="shell">
+  <header class="mast">
+    <a class="brand" href="#lab" aria-label="Pulse Lab 首页"><span class="emblem"><svg><use href="#i-pulse"/></svg></span>PULSE<span>LAB</span></a>
+    <nav aria-label="页面导航"><a href="#array">阵列</a><a href="#probe">单元探针</a><a href="#operands">矩阵输入</a></nav>
+  </header>
+  <main id="lab">
+    <section class="intro" aria-labelledby="lab-title">
+      <div class="intro-text"><h1 id="lab-title">脉动阵列<span>实验室</span></h1><p>4 × 4 阵列在上升沿采样，PE 回缩后显示本拍累加值。</p></div>
+      <section class="controls" aria-label="时钟控制">
+        <div class="action-group">
+          <button class="btn primary" id="play" type="button"><svg><use href="#i-play"/></svg><span>开始</span></button>
+          <button class="btn" id="step" type="button"><svg><use href="#i-step"/></svg>单步半拍</button>
+          <button class="btn reset" id="reset" type="button"><svg><use href="#i-reset"/></svg>复位</button>
+        </div>
+        <div class="speed">
+          <label for="period">时钟周期 <output id="periodValue">1.4 s</output></label>
+          <input id="period" type="range" min="0.6" max="3" step="0.1" value="1.4" aria-label="演示时钟完整周期">
+          <span class="speed-limits"><span>0.6 s</span><span>3.0 s</span></span>
+        </div>
+      </section>
+    </section>
+
+    <div class="workbench">
+      <section class="panel array-panel" id="array" aria-labelledby="array-title">
+        <div class="section-head">
+          <div class="heading"><svg class="section-icon"><use href="#i-array"/></svg><h2 id="array-title">阵列监视器</h2></div>
+          <span class="state-pill" id="status">就绪</span>
+        </div>
+        <div class="readout">
+          <div><small>上升沿计数</small><strong id="cycle">00 <i>/ 11</i></strong></div>
+          <div><small>本拍有效 PE</small><strong id="active">00 <i>/ 16</i></strong></div>
+          <div><small>累计乘加</small><strong id="total">00 <i>/ 64</i></strong></div>
+        </div>
+        <div class="monitor">
+          <div class="timing">
+            <div class="timing-row"><span><svg><use href="#i-wave"/></svg>时钟示波器</span><span class="clock"><b id="largeClk">CLK 0</b><small>50% 占空比</small></span></div>
+            <svg id="wave" viewBox="0 0 680 56" preserveAspectRatio="none" aria-label="实时数字时钟方波"></svg>
+            <p id="phase">低电平 0 · 寄存器保持</p>
+          </div>
+          <div class="array-view">
+            <svg id="board" viewBox="0 0 650 412" aria-label="四乘四脉动阵列，点选处理单元查看详情">
+              <defs>
+                <linearGradient id="chip-idle" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#23363e"/><stop offset="1" stop-color="#1a292f"/></linearGradient>
+                <linearGradient id="chip-done" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#29443d"/><stop offset="1" stop-color="#20312f"/></linearGradient>
+                <linearGradient id="chip-live" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#455f3e"/><stop offset="1" stop-color="#283c33"/></linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+        <div class="legend" aria-label="阵列图例"><span><b class="line a"></b>A 向右</span><span><b class="line b"></b>B 向下</span><span><b class="chip-key"></b>本拍乘加</span><span class="hint">点选 PE 查看本拍运算</span></div>
+      </section>
+
+      <aside class="panel inspector" id="probe" aria-labelledby="probe-heading">
+        <div class="section-head"><div class="heading"><svg class="section-icon"><use href="#i-scope"/></svg><h2 id="probe-heading">单元探针</h2></div></div>
+        <div class="probe-body">
+          <div class="probe-title"><strong id="selected">PE 00</strong><span id="coordinate">第 1 行 · 第 1 列</span></div>
+          <div class="pair"><div><span><i class="dot a"></i>A 输入</span><strong id="inA">—</strong></div><div><span><i class="dot b"></i>B 输入</span><strong id="inB">—</strong></div></div>
+          <div class="acc"><span>局部累加器 <b aria-hidden="true">Σ</b></span><strong id="acc">0</strong><small id="equation">等待有效操作数</small></div>
+          <div class="history-title"><h3>点积记录</h3><span id="opCount">0 / 4</span></div><ol id="history"></ol>
+          <p class="probe-foot" id="arrival"></p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel operands" id="operands" aria-labelledby="matrix-title">
+      <div class="section-head">
+        <div class="heading"><svg class="section-icon"><use href="#i-matrix"/></svg><h2 id="matrix-title">输入与结果</h2></div>
+        <div class="matrix-actions">
+          <label class="sr-only" for="preset">矩阵示例</label><select id="preset"><option value="square">4 × 4 标准示例</option><option value="rect">非方阵示例</option><option value="identity">单位矩阵</option><option value="max">全 255 边界</option></select>
+          <button class="btn" id="edit" type="button"><svg><use href="#i-edit"/></svg>编辑输入</button>
+        </div>
+      </div>
+      <div class="matrices" id="matrices"></div><p class="detail-note" id="dims"></p>
+    </section>
+  </main>
+  <footer><span>Pulse Lab</span><span>输出驻留型阵列 · 8 位无符号输入 · 18 位累加</span></footer>
+</div>
+<dialog id="inputDialog" aria-labelledby="edit-title"><form id="inputForm">
+  <div class="section-head"><div class="heading"><svg class="section-icon"><use href="#i-edit"/></svg><h2 id="edit-title">编辑矩阵</h2></div><button class="btn" id="cancel" type="button">关闭</button></div>
+  <p>每行填一行数据，数值用空格或逗号隔开。每个矩阵最多 4 行、4 列，元素为 0～255 的整数。</p>
+  <div class="edit-grid"><label>矩阵 A<textarea id="editA" rows="5" spellcheck="false"></textarea></label><label>矩阵 B<textarea id="editB" rows="5" spellcheck="false"></textarea></label></div>
+  <p id="inputError" class="error" role="alert"></p><button class="btn primary" type="submit">应用并复位</button>
+</form></dialog>
+<script>
+/* Output-stationary 4 × 4 array. Every edge reads the previous register bank. */
+(() => {
+  'use strict';
+  const N = 4;
+  const grid = make => Array.from({length: N}, (_, i) =>
+    Array.from({length: N}, (_, j) => make(i, j)));
+
+  function shape(matrix, name) {
+    if (!Array.isArray(matrix) || matrix.length < 1 || matrix.length > N ||
+        !Array.isArray(matrix[0]) || matrix[0].length < 1 || matrix[0].length > N)
+      throw new Error(name + ' 的行数和列数都须为 1～4');
+    const cols = matrix[0].length;
+    for (const row of matrix) {
+      if (!Array.isArray(row) || row.length !== cols)
+        throw new Error(name + ' 各行的元素数须相同');
+      if (!row.every(v => Number.isInteger(v) && v >= 0 && v <= 255))
+        throw new Error(name + ' 只接受 0～255 的整数');
+    }
+    return [matrix.length, cols];
+  }
+
+  function create(inputA, inputB) {
+    const [m, k] = shape(inputA, 'A');
+    const [rowsB, n] = shape(inputB, 'B');
+    if (k !== rowsB) throw new Error('A 的列数必须等于 B 的行数');
+    const A = grid((i, j) => inputA[i]?.[j] ?? 0);
+    const B = grid((i, j) => inputB[i]?.[j] ?? 0);
+    const idle = () => ({a:null, b:null, k:null, product:null, prev:0, sum:0, count:0});
+    let registers = grid(() => ({east:null, south:null}));
+    let cells = grid(idle);
+    let macTotal = 0;
+    const emptyEdge = () => Array(N).fill(null);
+    const frames = [{t:0, left:emptyEdge(), top:emptyEdge(), cells, active:0, macTotal}];
+    for (let t = 1; t <= 10; t++) {
+      const inject = (lane, get) => {
+        const index = t - 1 - lane;
+        return index >= 0 && index < N ? {k:index, value:get(index)} : null;
+      };
+      const left = Array.from({length:N}, (_, i) => inject(i, s => A[i][s]));
+      const top = Array.from({length:N}, (_, j) => inject(j, s => B[s][j]));
+      const nextRegisters = grid((i, j) => ({
+        east:j === 0 ? left[i] : registers[i][j - 1].east,
+        south:i === 0 ? top[j] : registers[i - 1][j].south
+      }));
+      let active = 0;
+      cells = grid((i, j) => {
+        const {east, south} = nextRegisters[i][j];
+        const {sum:prev, count} = cells[i][j];
+        if (!east && !south) return {...idle(), prev, sum:prev, count};
+        if (!east || !south || east.k !== south.k)
+          throw new Error('PE 输入不同步');
+        const product = east.value * south.value;
+        active++;
+        return {a:east.value, b:south.value, k:east.k, product, prev, sum:prev + product, count:count + 1};
+      });
+      registers = nextRegisters;
+      macTotal += active;
+      frames.push({t, left:left.map(x => x?.value ?? null), top:top.map(x => x?.value ?? null),
+        cells, active, macTotal});
+    }
+    const committed = grid((i,j) => ({...idle(), prev:cells[i][j].sum,
+      sum:cells[i][j].sum, count:cells[i][j].count}));
+    frames.push({t:11, left:emptyEdge(), top:emptyEdge(), cells:committed, active:0, macTotal});
+    return {m,k,n,A,B,frames};
+  }
+  globalThis.PulseArray = Object.freeze({create});
+})();
+
+</script>
+<script>
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const green = "#8be3b7", coral = "#ffac90";
+  const examples = {
+    square: [[[1,2,3,4],[2,1,0,3],[0,3,2,1],[4,0,1,2]], [[2,1,0,3],[1,3,2,0],[4,0,1,2],[0,2,3,1]]],
+    rect: [[[1,2,3],[4,5,6]], [[7,8],[9,10],[11,12]]],
+    identity: [[[2,3,5,7],[11,13,17,19],[23,29,31,37],[41,43,47,53]], [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]],
+    max: Array.from({length:2}, () => Array.from({length:4}, () => Array(4).fill(255)))
+  };
+  let inputs=examples.square, model=PulseArray.create(...inputs), t=0, high=false;
+  let playing=false, finished=false, fraction=0, lastTime=null, raf=0, period=1.4, selected=[0,0];
+  let stepTarget=null, carry=0;
+  const motionPreference=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const pulseStart=.10, pulsePeak=.32, pulseEnd=.66, revealAt=.76;
+  const isPulsingEdge=()=>high && t>=1 && t<=10;
+  const valuePending=()=>isPulsingEdge() && fraction<revealAt;
+  const halfIndex=()=>2*t-(high?1:0);
+  const board=$("board"), wave=$("wave"), nodes=[], wires=[];
+  const sx=j=>114+j*137, sy=i=>103+i*85, w=89, h=55;
+  function svg(tag, attrs, parent, label) {
+    const el=document.createElementNS(NS,tag);
+    for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+    if (label!==undefined) el.textContent=label;
+    parent.append(el);return el;
+  }
+  function txt(parent,x,y,label,attrs={}) { return svg("text",{x,y,...attrs},parent,label); }
+  function addWire(x1,y1,x2,y2,type,i,j,port) {
+    svg("line",{x1,y1,x2,y2,"class":"wire-"+type,"stroke-width":1.7,"marker-end":"url(#arrow-"+type+")"},wiresLayer);
+    const pkt=svg("g",{"aria-hidden":true},packetLayer);
+    svg("rect",{x:-10,y:-7.5,width:20,height:15,rx:5,fill:type==="a"?"#173c2e":"#45291e",stroke:type==="a"?green:coral,"stroke-width":.9},pkt);
+    const ptxt=txt(pkt,0,3.5,"",{"text-anchor":"middle","font-size":10.5,"font-weight":"bold",fill:type==="a"?green:coral});
+    wires.push({x1,y1,x2,y2,type,i,j,port,pkt,ptxt,value:null});
+  }
+  const defs=svg("defs",{},board);
+  for (const [key,color] of [["a","#689781"],["b","#a47d66"]]) {
+    const arrow=svg("marker",{id:"arrow-"+key,viewBox:"0 0 8 8",refX:6,refY:4,markerWidth:4,markerHeight:4,orient:"auto"},defs);
+    svg("path",{d:"M0 0 7 4 0 8z",fill:color},arrow);
+  }
+  const wiresLayer=svg("g",{},board), packetLayer=svg("g",{},board), cellsLayer=svg("g",{},board), portsLayer=svg("g",{},board);
+  const portCaption=txt(portsLayer,13,24,"送往 E1",{"class":"lane-name"});
+  const portsA=[],portsB=[];
+  for(let p=0;p<4;p++){
+    const x=sx(p)+w/2,y=sy(p);
+    txt(portsLayer,x,15,"B · 列"+p,{"text-anchor":"middle",fill:coral,"font-size":12});
+    svg("rect",{x:x-17,y:20,width:34,height:19,rx:5,stroke:"#684737",fill:"#27221e"},portsLayer);
+    portsB.push(txt(portsLayer,x,34,"—",{"class":"port-txt",fill:coral,"text-anchor":"middle"}));
+    txt(portsLayer,35,y-15,"A · 行"+p,{"text-anchor":"middle",fill:green,"font-size":12});
+    svg("rect",{x:16,y:y-10,width:38,height:20,rx:5,stroke:"#365e49",fill:"#1d2921"},portsLayer);
+    portsA.push(txt(portsLayer,35,y+5,"—",{"class":"port-txt",fill:green,"text-anchor":"middle"}));
+    addWire(56,y,sx(0)-3,y,"a",p,0,true);addWire(x,42,x,sy(0)-h/2-3,"b",0,p,true);
+  }
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+    const x=sx(j),y=sy(i);
+    if(j<3)addWire(x+w+2,y,sx(j+1)-3,y,"a",i,j,false);
+    if(i<3)addWire(x+w/2,y+h/2+2,x+w/2,sy(i+1)-h/2-3,"b",i,j,false);
+    const g=svg("g",{class:"pe",role:"button",tabindex:0,"aria-label":"查看 PE "+i+j+" 的寄存器",transform:"translate("+x+" "+(y-h/2)+")"},cellsLayer);
+    const pulse=svg("g",{class:"pe-pulse"},g);
+    svg("rect",{class:"pe-body",width:w,height:h,rx:8},pulse);
+    txt(pulse,9,17,"PE "+i+j,{class:"pe-name"});svg("circle",{cx:w-10,cy:12,r:2.6,class:"pe-mark"},pulse);
+    const sum=txt(pulse,9,43,"0",{class:"pe-sum"});
+    const choose=()=>{selected=[i,j];render();};
+    g.addEventListener("click",choose);
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose();}});
+    nodes.push({i,j,g,pulse,sum});
+  }
+  const f=()=>model.frames[t];
+  function makeInputs(){
+    $("matrices").replaceChildren();
+    for(const [p,name] of ["A","B","C"].entries()){
+      const box=document.createElement("div");box.className="matrix-box";
+      const title=document.createElement("div");title.className="mat-name";
+      const letter=document.createElement("b");letter.textContent=name;const desc=document.createElement("span");
+      desc.textContent=p===0?model.m+" × "+model.k+" 输入":p===1?model.k+" × "+model.n+" 输入":model.m+" × "+model.n+" 输出";
+      title.append(letter,desc);const grid=document.createElement("div");grid.className="matrix-grid";grid.id="mat"+p;
+      for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+        const el=document.createElement("span");
+        const inside=p===0?(i<model.m&&j<model.k):p===1?(i<model.k&&j<model.n):(i<model.m&&j<model.n);
+        if(!inside)el.className="pad";el.dataset.inside=String(inside);
+        el.textContent=p===0?model.A[i][j]:p===1?model.B[i][j]:"·";grid.append(el);
+      }
+      box.append(title,grid);$("matrices").append(box);
+    }
+    $("dims").textContent=model.m+"×"+model.k+" 乘 "+model.k+"×"+model.n+" → "+model.m+"×"+model.n+"。显示补零后的 4×4；C 在 E11 锁存后显示。";
+  }
+  function render(){
+    const frame=f(), shown=model.frames[valuePending()?t-1:t];
+    const cell=frame.cells[selected[0]][selected[1]], shownCell=shown.cells[selected[0]][selected[1]];
+    const receivingEdge=high?t:t+1;
+    const incoming=receivingEdge<=10?model.frames[receivingEdge]:null;
+    const sender=incoming?model.frames[receivingEdge-1]:null;
+    $("cycle").innerHTML=String(t).padStart(2,"0")+" <i>/ 11</i>";
+    $("active").innerHTML=String(frame.active).padStart(2,"0")+" <i>/ 16</i>";
+    $("total").innerHTML=String(shown.macTotal).padStart(2,"0")+" <i>/ 64</i>";
+    $("status").textContent=finished?"已完成":playing?(stepTarget===null?"运行中":"单步播放中"):(t||fraction||high)?"已暂停":"就绪";
+    $("status").classList.toggle("running",playing);
+    $("play").innerHTML='<svg><use href="#i-'+(playing?"pause":"play")+'"/></svg><span>'+(playing?"暂停":finished?"重播":(t||fraction)?"继续":"开始")+"</span>";
+    $("step").disabled=finished;
+    $("largeClk").textContent=high?"CLK 1":"CLK 0";
+    portCaption.textContent=incoming?(high?"采样 E":"送往 E")+receivingEdge:"入口空闲";
+    portsA.forEach((el,i)=>el.textContent=incoming?.left[i]??"—");
+    portsB.forEach((el,j)=>el.textContent=incoming?.top[j]??"—");
+    for(const wire of wires){
+      const {type,i,j}=wire;
+      wire.value=wire.port?(type==="a"?incoming?.left[i]:incoming?.top[j]):sender?.cells[i][j][type];
+      wire.pkt.style.display=wire.value==null?"none":"";
+      if(wire.value!=null)wire.ptxt.textContent=wire.value;
+    }
+    for(const {i,j,g,sum} of nodes){
+      const c=frame.cells[i][j], visible=shown.cells[i][j], sel=i===selected[0]&&j===selected[1];
+      g.setAttribute("class","pe"+(c.k!==null?" live":"")+(visible.count===4?" done":"")+(sel?" selected sel-halo":""));
+      g.setAttribute("aria-pressed",sel);sum.textContent=visible.sum;
+    }
+    $("selected").textContent="PE "+selected.join("");$("coordinate").textContent="第 "+(selected[0]+1)+" 行 · 第 "+(selected[1]+1)+" 列";
+    $("inA").textContent=cell.a??"—";$("inB").textContent=cell.b??"—";$("acc").textContent=shownCell.sum;
+    $("equation").textContent=cell.k!==null?cell.prev+" + "+cell.a+" × "+cell.b+" = "+(valuePending()?"…":cell.sum):cell.count===4?"4 项点积已完成":"等待有效操作数";
+    $("opCount").textContent=shownCell.count+" / 4";
+    const terms=model.frames.slice(0,shown.t+1).map(fr=>({t:fr.t,c:fr.cells[selected[0]][selected[1]]})).filter(v=>v.c.k!==null);
+    $("history").innerHTML=[0,1,2,3].map(k=>{const z=terms.find(v=>v.c.k===k);return '<li class="'+(z?"real":"")+'"><span class="history-k">k='+k+'</span><span>'+(z?z.c.a+" × "+z.c.b+" = "+z.c.product:"—")+"</span><time>"+(z?"E"+z.t:cell.k===k?"已采样":"待采样")+"</time></li>";}).join("");
+    const arrival=1+selected[0]+selected[1];
+    $("arrival").textContent="本单元在 E"+arrival+"～E"+(arrival+3)+" 累加。A 从左侧进入，B 从上方进入，结果保存在本地。";
+    [...$("mat0").children].forEach((el,index)=>el.classList.toggle("aNow",cell.k!==null&&index===4*selected[0]+cell.k));
+    [...$("mat1").children].forEach((el,index)=>el.classList.toggle("bNow",cell.k!==null&&index===4*cell.k+selected[1]));
+    [...$("mat2").children].forEach((el,index)=>{const i=Math.floor(index/4),j=index%4,inside=el.dataset.inside==="true";el.textContent=t===11?frame.cells[i][j].sum:"·";el.className=(!inside?"pad ":"")+(i===selected[0]&&j===selected[1]?"pos ":"")+(t===11&&inside?"ready":"");});
+    drawTime();
+  }
+  const smooth=x=>x*x*(3-2*x);
+  function pulseStrength(phase){
+    if(phase<=pulseStart || phase>=pulseEnd)return 0;
+    if(phase<pulsePeak)return smooth((phase-pulseStart)/(pulsePeak-pulseStart));
+    return 1-smooth((phase-pulsePeak)/(pulseEnd-pulsePeak));
+  }
+  function moveTokens(){
+    const ratio=high?1:smooth(Math.min(1,fraction/.86));
+    const progress=(motionPreference?.matches && !high) ? .55 : ratio;
+    for(const wire of wires)if(wire.value!=null){
+      const x=wire.x1+(wire.x2-wire.x1)*progress,y=wire.y1+(wire.y2-wire.y1)*progress;
+      wire.pkt.setAttribute("transform","translate("+x+" "+y+")");
+    }
+    packetLayer.style.opacity=high?String(Math.max(0,1-fraction/.24)):"1";
+    let stage="transfer", label="操作数向下一拍传递";
+    if(isPulsingEdge()){
+      if(fraction<pulseStart){stage="sample";label="已采样，准备搏动";}
+      else if(fraction<pulsePeak){stage="expand";label="单元舒张";}
+      else if(fraction<pulseEnd){stage="return";label="单元回缩";}
+      else if(fraction<revealAt){stage="settled";label="回缩完成";}
+      else{stage="reveal";label="新累加值已显示";}
+    }else if(t===11){stage="latched";label="结果已锁存";}
+    else if(t===10){stage="settled";label="点积完成，等待锁存";}
+    else if(fraction>=.86){label="操作数到位，等待采样";}
+    const intensity=isPulsingEdge() && !motionPreference?.matches ? pulseStrength(fraction) : 0;
+    const scale=1+.18*intensity;
+    for(const {i,j,pulse} of nodes){
+      const size=f().cells[i][j].k!==null?scale:1;
+      pulse.setAttribute("transform","translate("+w/2+" "+h/2+") scale("+size+") translate("+(-w/2)+" "+(-h/2)+")");
+    }
+    board.style.setProperty("--beat",String(intensity));
+    const phaseLabel=(high?"↑ 高电平 1":t?"↓ 低电平 0":"低电平 0")+" · "+label;
+    if(board.dataset.phaseLabel!==phaseLabel){
+      board.dataset.beatStage=stage;
+      board.dataset.phaseLabel=phaseLabel;
+      $("phase").textContent=phaseLabel;
+    }
+  }
+  const waveGrid=svg("g",{},wave);
+  [11,34].forEach((y,i)=>{txt(waveGrid,4,y+3,i?"0":"1",{fill:"#bdc7ba","font-family":"monospace","font-size":12});svg("line",{x1:19,x2:670,y1:y,y2:y,stroke:"#354237","stroke-dasharray":"3 6"},waveGrid);});
+  const ticks=svg("g",{},wave);const path=svg("path",{fill:"none",stroke:coral,"stroke-width":2.4,"vector-effect":"non-scaling-stroke"},wave);
+  const cursor=svg("line",{y1:3,y2:43,stroke:"#d4fb8e","stroke-width":1},wave);
+  const point=svg("circle",{r:3.6,fill:"#d4fb8e"},wave);
+  const visibleHalf=13, scale=47.5, left=24;
+  const tickWindow=svg("clipPath",{id:"clock-tick-window"},wave);
+  svg("rect",{x:19,y:0,width:650,height:56},tickWindow);
+  ticks.setAttribute("clip-path","url(#clock-tick-window)");
+  const tickStrip=svg("g",{},ticks);
+  for(let edge=1;edge<=11;edge++){
+    const x=left+(2*edge-1)*scale;
+    svg("line",{x1:x,x2:x,y1:3,y2:40,stroke:"#314035"},tickStrip);
+    txt(tickStrip,x+3,53,"E"+edge,{fill:"#b0bba9","font-size":10,"font-family":"monospace"});
+  }
+  function drawTime(){
+    moveTokens();
+    const completed=t===0?0:2*t-(high?1:0);
+    const now=completed+(finished?0:fraction),origin=Math.max(0,now-visibleHalf),x=p=>left+(p-origin)*scale;
+    const y=h=>h%2?11:34, from=Math.floor(origin);
+    let d="M"+left+","+y(from);
+    for(let q=from+1;q<=Math.floor(now);q++)d+=" H"+x(q)+" V"+y(q);
+    d+=" H"+x(now);path.setAttribute("d",d);
+    tickStrip.setAttribute("transform","translate("+(-origin*scale)+" 0)");
+    cursor.setAttribute("x1",x(now));cursor.setAttribute("x2",x(now));point.setAttribute("cx",x(now));point.setAttribute("cy",high?11:34);
+  }
+  function edge(){
+    fraction=0;
+    if(high){high=false;finished=t===11;}
+    else{t++;high=true;}
+    if(finished || halfIndex()===stepTarget){
+      playing=false;stepTarget=null;lastTime=null;carry=0;
+    }
+    render();
+  }
+  function animate(stamp){
+    if(!playing)return;
+    const pending=valuePending();
+    const delta=lastTime===null?0:Math.max(0,(stamp-lastTime)/(period*500));
+    lastTime=stamp;
+    // Four frames per half-cycle leave room for arrival, expansion, return and reveal.
+    const next=fraction+Math.min(delta,.25)+carry;
+    let present=next;
+    if(isPulsingEdge()){
+      const skipsPeak=fraction<pulsePeak && next>pulsePeak &&
+        Math.max(pulseStrength(fraction),pulseStrength(next))<.7;
+      if(skipsPeak)present=pulsePeak;
+      else if(fraction<pulseEnd && next>=revealAt)present=pulseEnd;
+      else if(fraction<revealAt && next>=1-1e-9)present=revealAt;
+    }
+    // Carry time owed by a required visual landmark into the following frames.
+    carry=next-present;
+    fraction=present;
+    if(fraction>=1-1e-9){
+      carry+=Math.max(0,fraction-1);edge();
+    }else if(pending!==valuePending()){render();}
+    else{drawTime();}
+    if(playing)raf=requestAnimationFrame(animate);
+  }
+  function start(){
+    playing=true;lastTime=null;render();raf=requestAnimationFrame(animate);
+  }
+  function stop(){playing=false;stepTarget=null;carry=0;cancelAnimationFrame(raf);lastTime=null;render();}
+  function reset(){
+    cancelAnimationFrame(raf);playing=false;finished=false;t=0;high=false;fraction=0;lastTime=null;stepTarget=null;carry=0;render();
+  }
+  $("play").onclick=()=>{
+    if(playing){stop();return;}if(finished)reset();start();
+  };
+  $("step").onclick=()=>{
+    if(finished)return;
+    stepTarget=Math.min(22,(stepTarget??halfIndex())+1);
+    if(playing)render();else start();
+  };
+  $("reset").onclick=reset;
+  $("period").oninput=e=>{period=Number(e.target.value);$("periodValue").textContent=period.toFixed(1)+" s";};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)stop();});
+  motionPreference?.addEventListener?.("change",drawTime);
+  function load(pair){
+    const updated=PulseArray.create(pair[0],pair[1]);inputs=pair;model=updated;makeInputs();reset();
+  }
+  $("preset").onchange=e=>{if(examples[e.target.value])load(examples[e.target.value]);};
+  $("edit").onclick=()=>{if(playing)stop();$("editA").value=inputs[0].map(r=>r.join(", ")).join("\n");$("editB").value=inputs[1].map(r=>r.join(", ")).join("\n");$("inputError").textContent="";$("inputDialog").showModal();};
+  $("cancel").onclick=()=>$("inputDialog").close();
+  function parse(s,name){
+    const rows=s.trim().split(/\r?\n/).map(line=>line.trim());
+    if(rows.length>4||!rows[0])throw Error(name+" 需有 1～4 行。");
+    const out=rows.map((line,i)=>{
+      const entries=line.includes(",")||line.includes("，")?line.split(/[,，]/).map(v=>v.trim()):line.split(/\s+/);
+      if(entries.length>4)throw Error(name+" 第 "+(i+1)+" 行超过 4 列。");
+      return entries.map((v,j)=>{if(!/^\d+$/.test(v)||Number(v)>255)throw Error(name+" 第 "+(i+1)+" 行第 "+(j+1)+" 列需填 0～255 的整数。");return Number(v);});
+    });
+    if(out.some(r=>r.length!==out[0].length))throw Error(name+" 每一行都应有相同的列数。");
+    return out;
+  }
+  $("inputForm").onsubmit=e=>{
+    e.preventDefault();
+    try{
+      const a=parse($("editA").value,"A"),b=parse($("editB").value,"B");
+      if(a[0].length!==b.length)throw Error("A 的列数必须等于 B 的行数。");
+      load([a,b]);if(!$("preset").querySelector('[value="custom"]'))$("preset").add(new Option("自定义输入","custom"));
+      $("preset").value="custom";$("inputDialog").close();
+    }catch(err){$("inputError").textContent=err.message;}
+  };
+  makeInputs();render();
+})();
+
+</script>
+</body></html>
